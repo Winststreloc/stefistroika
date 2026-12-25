@@ -4,8 +4,11 @@ import type { TextureView } from '../components/TexturePicker';
 import { textures } from '../data/catalog';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/textures/*.jpg', { eager: true });
+export function textureImage(id: string): ImageMetadata {
+  return files[`../assets/textures/${id}.jpg`].default;
+}
 const url = async (id: string, size: number) =>
-  (await getImage({ src: files[`../assets/textures/${id}.jpg`].default, width: size, height: size, format: 'webp' })).src;
+  (await getImage({ src: textureImage(id), width: size, height: size, format: 'webp' })).src;
 
 /** Фото фактур для TexturePicker. Без ids — все. */
 export function textureViews(ids?: string[]): Promise<TextureView[]> {

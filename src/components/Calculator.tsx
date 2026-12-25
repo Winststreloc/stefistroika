@@ -5,13 +5,13 @@ import LeadForm from './LeadForm';
 
 const rub = new Intl.NumberFormat('ru-RU');
 
-export default function Calculator({ initialInsulation = 'penoplast' }: { initialInsulation?: InsulationId }) {
+export default function Calculator({ initialInsulation = 'penoplast', initialTexture = '' }: { initialInsulation?: InsulationId; initialTexture?: string }) {
   const [mode, setMode] = useState<'area' | 'house'>('area');
   const [areaText, setAreaText] = useState('120');
   const [house, setHouse] = useState({ length: '10', width: '8', height: '3', openings: '15' });
   const [insulation, setInsulation] = useState<InsulationId>(initialInsulation);
   const [thickness, setThickness] = useState<Thickness>(50);
-  const [texture, setTexture] = useState('');
+  const [texture, setTexture] = useState(initialTexture);
   const [colored, setColored] = useState(false);
 
   const area = mode === 'area' ? parseNumber(areaText) : wallArea({

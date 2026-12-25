@@ -1,5 +1,6 @@
 ---
 import { deliveryTiers } from '../data/catalog';
+import { cities } from '../data/cities';
 import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
 const payments = [
@@ -21,6 +22,7 @@ const payments = [
       <ul class="price-list">{deliveryTiers.map((t) => <li><span>{t.range}</span><strong>{t.text}</strong></li>)}</ul>
       <h3>Транспортной компанией</h3>
       <p>Организуем доставку в удобное для вас время в Брестскую, Витебскую, Гомельскую, Гродненскую, Минскую и Могилёвскую области. Возим в Минск, Могилёв, Бобруйск, Горки, Осиповичи, Кричев, Быхов, Климовичи, Шклов, Костюковичи, Мстиславль, Чаусы, Кировск, Чериков, Славгород, Кличев и другие города.</p>
+      <p>Подробно по городам: {cities.map((c, i) => <>{i > 0 && ', '}<a href={`/termopaneli/${c.slug}/`}>{c.name}</a></>)}.</p>
       <h3>Самовывоз</h3>
       <p>Склад: {site.address}. Загрузка вручную в кузов вашего транспорта, в будни с 8:00 до 18:00. В другое время — по договорённости.</p>
     </div>

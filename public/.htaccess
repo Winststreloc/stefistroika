@@ -13,6 +13,10 @@ RewriteRule ^(.*/)?index\.html$ https://stefistroika.by/$1 [R=301,L]
 RewriteRule ^(sitemap_index|page-sitemap)\.xml$ https://stefistroika.by/sitemap-index.xml [R=301,L]
 RewriteRule ^sample-page/?$ https://stefistroika.by/ [R=301,L]
 
+# Папки без своей страницы
+RewriteRule ^faktury/?$ https://stefistroika.by/katalog/ [R=301,L]
+RewriteRule ^termopaneli/?$ https://stefistroika.by/oplata-i-dostavka/ [R=301,L]
+
 # /katalog → /katalog/ сразу на https
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^(.*[^/])$ https://stefistroika.by/$1/ [R=301,L]

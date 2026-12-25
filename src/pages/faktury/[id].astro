@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import Calculator from '../../components/Calculator';
+import Render from '../../components/Render.astro';
+import PriceTable from '../../components/PriceTable.astro';
+import { COLOR_SURCHARGE, insulations, textures, thicknesses, type Texture } from '../../data/catalog';
+import { site } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+import { textureImage } from '../../lib/textures';
+
+export function getStaticPaths() {
+  return textures.map((texture) => ({ params: { id: texture.id }, props: { texture } }));
+}
+const { texture: t } = Astro.props as { texture: Texture };
+const pair = textures.find((x) => x.id === t.pair)!;
+const kind = t.group === 'kirpich' ? { text: 'под кирпич', href: '/katalog/pod-kirpich/' } : { text: 'под камень', href: '/katalog/pod-kamen/' };
+const prices = insulations.flatMap((i) => Object.values(i.prices));
+const min = Math.min(...prices);
+const url = `${site.url}/faktury/${t.id}/`;
+const photo = textureImage(t.id);
+const description = `Фасадная термопанель ${kind.text} «${t.name}» с утеплителем на заказ. От ${min} руб/м², пенопласт, пеноплекс или каменная вата 30–100 мм. Доставка по Беларуси.`;
+const specs: [string, string][] = [
+  ['Лицевой слой', 'Цемент М500, песок, фиброволокно, 10–14 мм'],
+  ['Утеплитель', insulations.map((i) => i.name.toLowerCase()).join(', ')],
+  ['Толщина утеплителя', `${thicknesses.join(', ')} мм`],
+  ...(t.panelSize ? [['Размер панели', t.panelSize] as [string, string]] : []),
+  ...(t.weight ? [['Вес', t.weight] as [string, string]] : []),
+  ['Цвет', t.colors?.join(', ') ?? 'Окраска в массе, оттенок подбираем с вами'],
+  ['Цена', `от ${min} руб/м², цветная на ${COLOR_SURCHARGE} руб/м² дороже`],
+];
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'Product', name: `Термопанель «${t.name}»`, description, url,
+  image: site.url + photo.src, brand: { '@type': 'Brand', name: site.name },
+  offers: { '@type': 'AggregateOffer', priceCurrency: 'BYN', lowPrice: min, highPrice: Math.max(...prices) + COLOR_SURCHARGE, offerCount: prices.length, url },
+}];
+---
+<Base title={`Термопанель «${t.name}» ${kind.text} — от ${min} руб/м²`} description={description} schema={schema}
+  crumbs={[{ name: 'Каталог', href: '/katalog/' }, { name: t.name, href: `/faktury/${t.id}/` }]}>
+  <section class="wrap split page-head">
+    <div class="texture-photos">
+      <Render name={t.colored && t.id !== 'dikij-kamen-bolshoj' ? `${t.id}-cvet` : t.id} alt={`Термопанель ${kind.text} «${t.name}» с утеплителем`} eager />
+      <figure><Image src={photo} alt={`Фото фактуры «${t.name}», без окраски`} width={720} /><figcaption>Фото: бетон без окраски</figcaption></figure>
+      {t.colored && <figure><Image src={textureImage(`${t.id}-cvet`)} alt={`Термопанель «${t.name}», окрашенная в массе`} width={720} /><figcaption>Фото: та же фактура, окрашенная в массе</figcaption></figure>}
+    </div>
+    <div>
+      <h1>Термопанель «{t.name}»</h1>
+      <p class="lead">{t.look}</p>
+      <dl class="services">{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a></div>
+    </div>
+  </section>
+  <section class="wrap split">
+    <div><h2>Куда подходит</h2><p>{t.fits}</p></div>
+    <div><h2>С чем сочетать</h2><p>Попробуйте вместе с фактурой <a href={`/faktury/${pair.id}/`}>«{pair.name}»</a>: одну на стены, другую на <a href="/katalog/dlya-cokolya/">цоколь</a>. Рисунок на цену не влияет.</p></div>
+  </section>
+  <section class="wrap"><h2>Цены</h2><PriceTable /></section>
+  <section class="tint" id="raschet"><div class="wrap"><h2>Рассчитайте свой дом</h2><Calculator client:visible initialTexture={t.name} /></div></section>
+  <section class="wrap page-links">
+    <h2>Другие фактуры</h2>
+    <ul><li><a href={kind.href}>Все термопанели {kind.text}</a></li>{textures.filter((x) => x.id !== t.id).map((x) => <li><a href={`/faktury/${x.id}/`}>{x.name}</a></li>)}</ul>
+  </section>
+</Base>

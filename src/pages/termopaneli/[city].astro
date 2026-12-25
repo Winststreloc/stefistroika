@@ -1,0 +1,46 @@
+---
+import Calculator from '../../components/Calculator';
+import PriceTable from '../../components/PriceTable.astro';
+import { deliveryTiers, insulations } from '../../data/catalog';
+import { cities, type City } from '../../data/cities';
+import { projects } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import { estimate } from '../../lib/calc';
+
+export function getStaticPaths() {
+  return cities.map((city) => ({ params: { city: city.slug }, props: { city } }));
+}
+const { city } = Astro.props as { city: City };
+const { example: ex } = city;
+const total = estimate({ area: ex.area, insulation: ex.insulation, thickness: ex.thickness, colored: false });
+const material = insulations.find((i) => i.id === ex.insulation)!;
+const rub = new Intl.NumberFormat('ru-RU');
+const local = projects.filter((p) => city.name.includes(p.town));
+---
+<Base
+  title={`Термопанели ${city.inCity} — от 35 руб/м² от производителя`}
+  description={`Фасадные термопанели ${city.inCity} под кирпич и камень, изготовление на заказ. От 35 руб/м², бесплатный замер${city.km ? `, доставка из Лепеля (${city.km} км)` : ', самовывоз со склада'}.`}
+  crumbs={[{ name: 'Оплата и доставка', href: '/oplata-i-dostavka/' }, { name: city.name, href: `/termopaneli/${city.slug}/` }]}
+>
+  <section class="wrap page-head">
+    <h1>Термопанели {city.inCity}</h1>
+    <p class="lead">{city.lead}</p>
+    <dl class="cards points">{city.points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+  {local.length > 0 && <section class="wrap page-links"><h2>Наши дома {city.inCity}</h2><ul>{local.map((p) => <li><a href={`/raboty/${p.slug}/`}>{p.title}</a></li>)}</ul></section>}
+  <section class="wrap split">
+    <div>
+      <h2>Пример расчёта</h2>
+      <p>{ex.house}. Стен без окон и дверей примерно {ex.area} м². {material.name} {ex.thickness} мм, от {total.perMeter} руб/м².</p>
+      <p class="price">Панели: от {rub.format(total.total)} руб</p>
+      <p>При такой площади {total.delivery}. Монтаж считаем отдельно.</p>
+    </div>
+    <div>
+      <h2>Кто платит за доставку</h2>
+      <ul class="price-list">{deliveryTiers.map((t) => <li><span>{t.range}</span><strong>{t.text}</strong></li>)}</ul>
+    </div>
+  </section>
+  <section class="tint" id="raschet"><div class="wrap"><h2>Посчитайте свой дом</h2><Calculator client:visible initialInsulation={ex.insulation} /></div></section>
+  <section class="wrap"><h2>Цены на панели</h2><PriceTable /><p class="link-row after"><a href="/katalog/">Каталог и фактуры</a><a href="/katalog/dlya-cokolya/">Панели для цоколя</a><a href="/montazh/">Монтаж</a></p></section>
+  <section class="wrap split"><h2>Вопросы</h2><div class="faq">{city.faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+</Base>

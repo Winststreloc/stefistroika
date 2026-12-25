@@ -4,7 +4,9 @@ import '../styles/global.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/site/logo.png';
 import LeadForm from '../components/LeadForm';
+import { cities } from '../data/cities';
 import { landings } from '../data/landings';
+import { projects } from '../data/projects';
 import { nav, site } from '../data/site';
 
 interface Props {
@@ -115,6 +117,15 @@ const jsonLd = [business, ...(crumbs.length ? [breadcrumbs] : []), ...schema];
         <div>
           <strong>Термопанели</strong>
           <ul>{landings.map((l) => <li><a href={`/katalog/${l.slug}/`}>{l.name}</a></li>)}</ul>
+        </div>
+        <div>
+          <strong>Услуги и доставка</strong>
+          <ul>
+            <li><a href="/plitka/">Фасадная плитка</a></li>
+            <li><a href="/montazh/">Монтаж термопанелей</a></li>
+            {projects.length > 0 && <li><a href="/raboty/">Наши работы</a></li>}
+            {cities.map((c) => <li><a href={`/termopaneli/${c.slug}/`}>{c.name}</a></li>)}
+          </ul>
         </div>
         <div>
           <strong>Контакты</strong>

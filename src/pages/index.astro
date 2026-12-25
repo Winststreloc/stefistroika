@@ -1,9 +1,10 @@
 ---
 import { Picture } from 'astro:assets';
-import hero from '../assets/site/hero.jpg';
+import hero from '../assets/render/hero.jpg';
 import montazh from '../assets/site/montazh.jpg';
 import Calculator from '../components/Calculator';
 import Faq from '../components/Faq.astro';
+import Render from '../components/Render.astro';
 import Projects from '../components/Projects.astro';
 import { insulations } from '../data/catalog';
 import { facts } from '../data/site';
@@ -14,22 +15,22 @@ const services = [
   ['Подбор утеплителя', 'Считаем теплопотери и предлагаем подходящий тип и толщину.'],
   ['Выбор отделки', 'Помогаем подобрать фактуру и цвет под стиль дома.'],
   ['Бесплатный замер', 'Приедем, измерим и ответим на вопросы на месте.'],
-  ['Расчёт стоимости', 'Материалы, доставка и монтаж без скрытых платежей.'],
-  ['Доставка', 'Привезём панели прямо на участок, аккуратно и в срок.'],
+  ['Расчёт стоимости', 'Материалы, доставка и монтаж без скрытых платежей.', '/montazh/'],
+  ['Доставка', 'Привезём панели прямо на участок, аккуратно и в срок.', '/oplata-i-dostavka/'],
 ];
 ---
 <Base
-  title="Фасадные термопанели с утеплителем — купить в Беларуси | Утепление и отделка дома"
-  description="Фасадные термопанели с утеплителем — для тёплого и красивого дома. Пенопласт, пеноплекс, каменная вата. Рассрочка, доставка по Беларуси, 9 видов фактур. Закажите расчёт прямо сейчас!"
+  title="Фасадные термопанели на заказ с утеплителем — от 35 руб/м², Беларусь"
+  description="Изготавливаем фасадные термопанели на заказ в Лепеле: под кирпич и камень, с пенопластом, пеноплексом или каменной ватой. От 35 руб/м², бесплатный замер, доставка по Беларуси."
 >
   <section class="hero wrap">
     <div class="hero-text">
-      <h1>Фасадные термопанели с утеплителем для вашего дома</h1>
+      <h1>Фасадные термопанели на заказ с утеплителем</h1>
       <p class="lead">Тепло и отделка в одной панели: фасад <a href="/katalog/pod-kirpich/">под кирпич</a> или <a href="/katalog/pod-kamen/">под камень</a> от производителя в Лепеле.</p>
       <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a><a class="btn ghost" href="/katalog/">Смотреть каталог</a></div>
       <dl class="facts">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
     </div>
-    <Picture class="hero-img" src={hero} formats={['avif', 'webp']} widths={[480, 800, 1200, 1680]} sizes="(max-width: 860px) 100vw, 56vw" alt="Дом с фасадом под светлый кирпич" loading="eager" fetchpriority="high" />
+    <figure class="render"><Picture class="hero-img" src={hero} formats={['avif', 'webp']} widths={[480, 800, 1200, 1800]} sizes="(max-width: 860px) 100vw, 56vw" alt="Визуализация: стена с термопанелями под кирпич и цоколь под сланец" loading="eager" fetchpriority="high" /><figcaption>Визуализация: стены «Кладка короед», цоколь «Выветренный сланец»</figcaption></figure>
   </section>
 
   <section class="tint" id="raschet">
@@ -44,7 +45,7 @@ const services = [
     <h2>Три вида утеплителя</h2>
     <div class="cards">
       {insulations.map((i) => (
-        <article><h3>{i.name}</h3><p class="benefit">{i.benefit}</p><p>{i.text}</p><p class="price">от {i.prices[30]} руб/м²</p><a href={`/katalog/${i.id}/`}>Панели с утеплителем {i.from}</a></article>
+        <article><Render name={i.id} alt={`Термопанель в разрезе: лицевой слой и утеплитель, ${i.name.toLowerCase()}`} sizes="(max-width: 860px) 100vw, 33vw" note={false} /><h3>{i.name}</h3><p class="benefit">{i.benefit}</p><p>{i.text}</p><p class="price">от {i.prices[30]} руб/м²</p><a href={`/katalog/${i.id}/`}>Панели с утеплителем {i.from}</a></article>
       ))}
     </div>
   </section>
@@ -53,7 +54,7 @@ const services = [
     <Picture src={montazh} formats={['avif', 'webp']} widths={[480, 800, 1280]} sizes="(max-width: 860px) 100vw, 50vw" alt="Мастер прижимает панель под кирпич к стене" />
     <div>
       <h2>От замера до доставки</h2>
-      <dl class="services">{services.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <dl class="services">{services.map(([t, d, href]) => <div><dt>{href ? <a href={href}>{t}</a> : t}</dt><dd>{d}</dd></div>)}</dl>
     </div>
   </section>
 

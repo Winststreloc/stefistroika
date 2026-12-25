@@ -27,7 +27,6 @@ export const nav = [
 export const facts = [
   { value: '15+', label: 'лет опыта' },
   { value: '500+', label: 'домов утеплено' },
-  { value: '99%', label: 'довольных клиентов' },
 ];
 
 export const faq = [

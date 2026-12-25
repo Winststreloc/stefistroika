@@ -12,7 +12,7 @@ export default function TexturePicker({ items }: { items: TextureView[] }) {
       <figure>
         <img src={showColored ? current.fullColored : current.full} width={720} height={720} alt={`Фактура «${current.name}»${showColored ? ', цветная' : ''}`} />
         <figcaption>
-          <strong>{current.name}</strong>
+          <strong><a href={`/faktury/${current.id}/`}>{current.name}</a></strong>
           {current.fullColored && (
             <label className="check"><input type="checkbox" checked={colored} onChange={(e) => setColored(e.target.checked)} />Показать цветную</label>
           )}

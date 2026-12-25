@@ -1,0 +1,51 @@
+---
+// Один файл на список и на страницы домов: без проектов не создаётся ничего.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { insulations, textures } from '../../data/catalog';
+import { projects, type Project } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  if (!projects.length) return [];
+  return [
+    { params: { slug: undefined }, props: { project: undefined } },
+    ...projects.map((project) => ({ params: { slug: project.slug }, props: { project } })),
+  ];
+}
+const { project: p } = Astro.props as { project?: Project };
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/raboty/*.{jpg,jpeg,png,webp}', { eager: true });
+const photo = (name: string) => {
+  const file = files[`../../assets/raboty/${name}`];
+  if (!file) throw new Error(`Нет фото src/assets/raboty/${name}`);
+  return file.default;
+};
+const texture = p && textures.find((t) => t.id === p.texture);
+if (p && !texture) throw new Error(`Нет фактуры ${p.texture}`);
+const rub = new Intl.NumberFormat('ru-RU');
+---
+{p && texture ? (
+  <Base title={`${p.title}, ${p.town} — отделка термопанелями, ${p.area} м²`}
+    description={`${p.town}, ${p.year}: ${p.title}. Термопанели «${texture.name}», ${p.area} м². Фото, утеплитель и цена.`}
+    crumbs={[{ name: 'Наши работы', href: '/raboty/' }, { name: p.title, href: `/raboty/${p.slug}/` }]}>
+    <section class="wrap split page-head">
+      <div class="texture-photos">{p.photos.map((f, i) => <Image src={photo(f)} width={900} alt={`${p.title}, ${p.town}: фото ${i + 1}`} loading={i ? 'lazy' : 'eager'} />)}</div>
+      <div>
+        <h1>{p.title}, {p.town}</h1>
+        <p class="lead">{p.text}</p>
+        <dl class="services">
+          <div><dt>Площадь</dt><dd>{p.area} м²</dd></div>
+          <div><dt>Панели</dt><dd><a href={`/faktury/${texture.id}/`}>{texture.name}</a>, {insulations.find((i) => i.id === p.insulation)!.name.toLowerCase()} {p.thickness} мм</dd></div>
+          {p.price && <div><dt>Цена панелей</dt><dd>{rub.format(p.price)} руб</dd></div>}
+          <div><dt>Год</dt><dd>{p.year}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </Base>
+) : (
+  <Base title="Наши работы — дома с отделкой термопанелями, Беларусь" description="Дома, которые мы утеплили и отделали термопанелями: город, площадь, утеплитель, фактура и цена." crumbs={[{ name: 'Наши работы', href: '/raboty/' }]}>
+    <section class="wrap page-head"><h1>Наши работы</h1>
+      <div class="cards">{projects.map((x) => <article><Image src={photo(x.photos[0])} width={600} height={450} alt={`${x.title}, ${x.town}`} /><h2><a href={`/raboty/${x.slug}/`}>{x.title}</a></h2><p>{x.town}, {x.area} м²</p></article>)}</div>
+    </section>
+  </Base>
+)}

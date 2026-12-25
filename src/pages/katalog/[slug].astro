@@ -1,5 +1,6 @@
 ---
 import Calculator from '../../components/Calculator';
+import Render from '../../components/Render.astro';
 import PriceTable from '../../components/PriceTable.astro';
 import Projects from '../../components/Projects.astro';
 import TexturePicker from '../../components/TexturePicker';
@@ -30,8 +31,14 @@ const schema = [
 <Base title={page.title} description={page.description} schema={schema}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }, { name: page.name, href: `/katalog/${page.slug}/` }]}>
   <section class="wrap page-head">
-    <h1>{page.h1}</h1>
-    <p class="lead">{page.lead}</p>
+    <div class="split middle">
+      <div>
+        <h1>{page.h1}</h1>
+        <p class="lead">{page.lead}</p>
+        <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a></div>
+      </div>
+      <Render name={page.image} alt={`${page.h1}: визуализация`} eager />
+    </div>
     <dl class="cards points">{page.points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
   </section>
 

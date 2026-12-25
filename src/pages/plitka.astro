@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import { textures } from '../data/catalog';
+import Base from '../layouts/Base.astro';
+import { textureImage } from '../lib/textures';
+const compare = [
+  ['Плитка', 'Когда дом уже тёплый и нужна только отделка: цоколь, входная группа, забор, внутренняя стена.'],
+  ['Термопанель', 'Когда дом нужно и утеплить, и отделать. Утеплитель и лицевой слой уже соединены, работа идёт в один этап.'],
+];
+const faq = [
+  { q: 'Сколько стоит плитка?', a: 'Цена зависит от фактуры, цвета и площади. Оставьте телефон или позвоните, и мы посчитаем ваш заказ.' },
+  { q: 'Что выбрать для холодного дома: плитку или термопанели?', a: 'Термопанели: они утепляют и отделывают сразу. Плитка сама по себе дом не утеплит.' },
+];
+---
+<Base
+  title="Фасадная плитка под кирпич и камень на заказ — Лепель, Беларусь"
+  description="Декоративная бетонная плитка под кирпич и камень на заказ для фасада и цоколя. Окраска в массе, собственное производство в Лепеле, доставка по Беларуси."
+  crumbs={[{ name: 'Фасадная плитка', href: '/plitka/' }]}
+>
+  <section class="wrap page-head">
+    <h1>Фасадная плитка под кирпич и камень на заказ</h1>
+    <p class="lead">Декоративная плитка из бетона для домов, которым не нужно утепление. Изготавливаем под ваш заказ и красим в массе.</p>
+    <div class="actions"><a class="btn" href="#zayavka">Узнать цену</a><a class="btn ghost" href="/katalog/">Нужны термопанели</a></div>
+  </section>
+  <section class="tint"><div class="wrap">
+    <h2>Фактуры</h2>
+    <p class="lead">На фото лицевой слой наших термопанелей. Наличие нужной фактуры в плитке уточните при заказе.</p>
+    <ul class="texture-grid">{textures.map((t) => <li><a href={`/faktury/${t.id}/`}><Image src={textureImage(t.id)} width={300} height={300} alt={`Фактура «${t.name}»`} />{t.name}</a></li>)}</ul>
+  </div></section>
+  <section class="wrap split"><h2>Плитка или термопанель?</h2><dl class="services">{compare.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+  <section class="wrap split"><h2>Вопросы</h2><div class="faq">{faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+</Base>
