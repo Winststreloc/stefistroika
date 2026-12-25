@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { colorExtra, insulations, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
+import { colorExtra, insulations, price, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
 import { estimate, parseNumber, wallArea } from '../lib/calc';
 import LeadForm from './LeadForm';
 import PanelSection from './PanelSection';
@@ -28,7 +28,8 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
     ? `${rub.format(area)} м², ${name} ${thickness / 10} см, ${colored ? 'цветная' : 'серая'}, ${texture || 'фактура не выбрана'}, от ${rub.format(result.total)} руб`
     : undefined;
 
-  const section = <PanelSection insulation={insulation} thickness={thickness} colored={colored} />;
+  /** Цена варианта с учётом остального выбора */
+  const cost = (i: InsulationId, t: Thickness) => price(i, t) + (colored ? colorExtra : 0);
 
   return (
     <div className="calc">
@@ -52,11 +53,17 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
             </>
           )}
         </fieldset>
+        <label className="num texture">Фактура (на цену не влияет)
+          <select value={texture} onChange={(e) => setTexture(e.target.value)}>
+            <option value="">Пока не выбрал</option>
+            {textures.map((t) => <option key={t.id}>{t.name}</option>)}
+          </select>
+        </label>
         <fieldset>
           <legend>Утеплитель</legend>
-          <div className="segments">
+          <div className="options">
             {insulations.map((i) => (
-              <label key={i.id}><input type="radio" name="insulation" checked={insulation === i.id} onChange={() => setInsulation(i.id)} /><span>{i.name}</span></label>
+              <label key={i.id}><input type="radio" name="insulation" checked={insulation === i.id} onChange={() => setInsulation(i.id)} />{i.name}<span>{cost(i.id, thickness)} руб/м²</span></label>
             ))}
           </div>
         </fieldset>
@@ -64,37 +71,30 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
           <legend>Толщина</legend>
           <div className="segments">
             {thicknesses.map((t) => (
-              <label key={t}><input type="radio" name="thickness" checked={thickness === t} onChange={() => setThickness(t)} /><span>{t / 10} см</span></label>
+              <label key={t}><input type="radio" name="thickness" checked={thickness === t} onChange={() => setThickness(t)} /><span>{t / 10} см<small>{cost(insulation, t)} руб/м²</small></span></label>
             ))}
           </div>
-          {section}
         </fieldset>
         <fieldset>
           <legend>Цвет панели</legend>
           <div className="segments">
-            <label><input type="radio" name="color" checked={!colored} onChange={() => setColored(false)} /><span>Серая, под покраску</span></label>
-            <label><input type="radio" name="color" checked={colored} onChange={() => setColored(true)} /><span>Цветная, +{colorExtra} руб/м²</span></label>
+            <label><input type="radio" name="color" checked={!colored} onChange={() => setColored(false)} /><span>Серая<small>под покраску</small></span></label>
+            <label><input type="radio" name="color" checked={colored} onChange={() => setColored(true)} /><span>Цветная<small>+{colorExtra} руб/м²</small></span></label>
           </div>
         </fieldset>
-        <label className="num wide">Фактура (на цену не влияет)
-          <select value={texture} onChange={(e) => setTexture(e.target.value)}>
-            <option value="">Пока не выбрал</option>
-            {textures.map((t) => <option key={t.id}>{t.name}</option>)}
-          </select>
-        </label>
       </div>
-      <div className="calc-result">
-        {section}
-        <div className="calc-price" aria-live="polite">
-          {area > 0 ? (
-            <>
-              <p className="calc-label">Панели на {rub.format(area)} м²</p>
-              <p className="calc-total">от {rub.format(result.total)} руб</p>
-              <p>от {result.perMeter} руб/м², {result.delivery}.</p>
-            </>
-          ) : <p className="calc-label">Укажите размеры, и мы покажем цену.</p>}
-        </div>
-        <p className="hint">{colored ? 'Без монтажа и доставки.' : 'Без покраски, монтажа и доставки.'} Точную цену назовём после замера.</p>
+      <PanelSection insulation={insulation} thickness={thickness} colored={colored} />
+      <div className="calc-price" aria-live="polite">
+        {area > 0 ? (
+          <>
+            <p className="calc-label">Панели на {rub.format(area)} м²</p>
+            <p className="calc-total">от {rub.format(result.total)} руб</p>
+            <p className="calc-per">{result.perMeter} руб/м²</p>
+          </>
+        ) : <p className="calc-label">Укажите размеры, и мы покажем цену.</p>}
+      </div>
+      <div className="calc-order">
+        <p className="hint">{colored ? 'Без монтажа' : 'Без покраски и монтажа'}{area > 0 && `, ${result.delivery}`}. Точную цену назовём после замера.</p>
         <LeadForm details={details} button="Получить точный расчёт" />
       </div>
     </div>

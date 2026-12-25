@@ -2,9 +2,8 @@
 import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/jost';
 import '../styles/global.css';
-import { Image } from 'astro:assets';
-import logo from '../assets/site/logo.png';
 import LeadForm from '../components/LeadForm';
+import Logo from '../components/Logo.astro';
 import { cities } from '../data/cities';
 import { landings } from '../data/landings';
 import { projects } from '../data/projects';
@@ -80,7 +79,7 @@ const jsonLd = [business, ...(crumbs.length ? [breadcrumbs] : []), ...schema];
     <a class="skip" href="#main">Перейти к содержимому</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="logo" href="/"><Image src={logo} alt={`${site.name} — на главную`} width={190} densities={[1, 2]} loading="eager" /></a>
+        <Logo />
         <nav aria-label="Основная навигация">
           {nav.map((n) => <a href={n.href} aria-current={Astro.url.pathname === n.href ? 'page' : n.href !== '/' && Astro.url.pathname.startsWith(n.href) ? 'true' : undefined}>{n.label}</a>)}
         </nav>

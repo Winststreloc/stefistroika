@@ -1,15 +1,37 @@
-/* Главная: название крупно в небе, под ним дом. Небо фото плавно переходит в фон, поэтому --sky повторяет цвета верхнего края картинки слева направо. */
-.hero { --sky: #e7e8ed, #dbe3eb 25%, #d5dee7 50%, #d0dae5; padding: 0; overflow: hidden; background: linear-gradient(90deg, var(--sky)) top / 100% 50% no-repeat; }
-.wordmark { margin: 0; padding-top: clamp(14px, 1.6vw, 28px); font-family: var(--display); font-size: min(15vw, 29svh); font-weight: 400; line-height: 1; letter-spacing: -.035em; text-align: center; white-space: nowrap; word-spacing: -.08em; user-select: none; }
-.hero-photo { margin: max(-3.2vw, -5svh) 0 0; }
-.hero-photo img { width: 100%; height: min(56.25vw, 100svh); object-fit: cover; object-position: top; mask-image: linear-gradient(transparent, #000 4%); }
-.hero-caption { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(28px, 6vw, 96px); align-items: end; padding-block: clamp(24px, 3vw, 44px) clamp(36px, 4.5vw, 64px); }
-.hero-caption h1 { margin: 0; font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.06; }
-.hero-caption .lead { margin: 0; }
-.hero-caption .actions { margin-top: 20px; }
+/* Первый экран: здание целиком в кадре, заголовок в небе вдоль линии крыши, к стене и цоколю — выноски, как на чертеже фасада.
+   Всё, что стоит на здании, задано в процентах от картинки. --sky повторяет цвета её верхнего края слева направо. */
+.hero { --sky: #e7e8ed, #dbe3eb 25%, #d5dee7 50%, #d0dae5; --gutter: clamp(20px, 2.9vw, 64px);
+  /* Сколько неба добавить над картинкой, чтобы крыша не задела кнопки на невысоком экране */
+  --lift: max(8px, 345px - 16.1vw, 100svh - 56.25vw);
+  position: relative; height: max(100svh, 51vw + var(--lift)); padding: 0; overflow: hidden; background: linear-gradient(90deg, var(--sky)); }
+.hero-frame { position: absolute; top: var(--lift); left: 0; width: 100%; aspect-ratio: 16 / 9; }
+.hero-frame img { width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(transparent, #000 5%); }
+.hero-text { position: absolute; z-index: 1; top: 106px; left: var(--gutter); }
+.hero h1 { margin: 0; font-size: clamp(2.1rem, 3.35vw, 5.4rem); line-height: 1.04; white-space: nowrap; }
+.hero-text p { max-width: 25em; margin: 16px 0 20px; line-height: 1.5; }
+.hero-text .actions { align-items: center; gap: 8px 24px; margin: 0; }
+.hero-text .more { padding-block: 12px; color: var(--ink); font-weight: 500; }
 
-/* Название уже стоит в кадре, в шапке хватает знака */
-.home .logo img { width: 46px; height: 46px; object-fit: cover; object-position: left; }
+.callout { position: absolute; padding: 9px 15px 10px; border-radius: var(--r); background: #fff; color: var(--ink); font-size: .95rem; line-height: 1.35; text-decoration: none; white-space: nowrap; }
+.callout b { display: block; font-weight: 500; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; }
+.callout:hover { color: var(--ink); }
+.callout:hover b { text-decoration-thickness: 2px; }
+.callout::before, .callout::after { content: ''; position: absolute; background: #fff; }
+.callout::after { width: 9px; height: 9px; border-radius: 50%; }
+.callout-wall { left: 40.8%; top: 50.9%; translate: 0 -50%; }
+.callout-wall::before { right: 100%; top: 50%; width: 2.7vw; height: 1.5px; }
+.callout-wall::after { right: calc(100% + 2.7vw - 4px); top: calc(50% - 4px); }
+.callout-plinth { left: 67.2%; bottom: 28.6%; }
+.callout-plinth::before { left: 2.4vw; top: 100%; width: 1.5px; height: 6.5vw; }
+.callout-plinth::after { left: calc(2.4vw - 4px); top: calc(100% + 6.5vw - 4px); }
+
+/* Шапка лежит на небе и становится белой, как только страницу прокрутили */
+.home .site-header { position: fixed; inset-inline: 0; }
+.home .site-header:not(.at-top) { transition: background-color .2s, border-color .2s; }
+.home .site-header .wrap { width: calc(100% - 2 * clamp(20px, 2.9vw, 64px)); }
+.home .site-header.at-top { background: transparent; border-color: transparent; }
+.home .at-top .btn { background: transparent; border-color: var(--ink); color: var(--ink); }
+.home .at-top .btn:hover { background: var(--ink); color: #fff; }
 
 .houses { background: var(--concrete-dark); }
 .houses-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; margin-bottom: 24px; }
@@ -18,8 +40,23 @@
 
 .home .cards article { border: 0; padding: 0; }
 
-@media (max-width: 860px) {
-  .hero-caption { grid-template-columns: minmax(0, 1fr); }
-  .hero-photo img { height: min(105vw, 56svh); object-position: 78% top; }
-  .hero-caption .btn { flex: 1 1 100%; }
+@media (max-width: 1080px) {
+  .hero { --lift: max(8px, 385px - 16.1vw, 100svh - 56.25vw); }
+  .hero-text { top: 142px; }
 }
+@media (max-width: 860px) {
+  /* На телефоне текст идёт над картинкой, а в кадре остаётся угол здания */
+  .hero { --sky: #d8e1ea, #d0dae5; --frame: 178vw; height: auto; }
+  .hero-text { position: static; padding: 136px var(--gutter) 8px; }
+  .hero h1 { font-size: clamp(1.6rem, 8.1vw, 3.4rem); }
+  .hero-frame { position: relative; top: 0; left: -74vw; width: var(--frame); margin-bottom: -4vw; }
+  .callout { font-size: .9rem; padding: 7px 12px 8px; }
+  .callout-wall { left: 44%; }
+  .callout-wall::before, .callout-wall::after { display: none; }
+  .callout-plinth { left: 62%; bottom: 21%; }
+  .callout-plinth::before { left: 13vw; height: 5vw; }
+  .callout-plinth::after { left: calc(13vw - 4px); top: calc(100% + 5vw - 4px); }
+}
+/* Меню переносится на вторую строку */
+@media (max-width: 350px) { .hero-text { padding-top: 172px; } }
+@media (prefers-reduced-motion: reduce) { .home .site-header:not(.at-top) { transition: none; } }

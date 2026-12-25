@@ -1,0 +1,12 @@
+---
+/** Знак перерисован вектором с src/assets/site/logo.png, название набрано шрифтом заголовков */
+import { site } from '../data/site';
+---
+<a class="logo" href="/" aria-label={`${site.name} — на главную`}>
+  <svg viewBox="24 22 253 253" fill="none" aria-hidden="true">
+    <path d="M143 126 166 99 256 189A112 112 0 1 1 262 148" stroke="#630031" stroke-width="21" />
+    <path d="M76 189 128 135 180 189" stroke="#df0038" stroke-width="20" />
+    <path d="M87 129H105V150L87 168Z" fill="#df0038" />
+  </svg>
+  <span>{site.name}</span>
+</a>

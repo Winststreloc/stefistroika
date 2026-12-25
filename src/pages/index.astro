@@ -25,17 +25,24 @@ const services = [
   title={`Фасадные термопанели на заказ с утеплителем — от ${price('penoplast')} руб/м², Беларусь`}
   description={`Изготавливаем фасадные термопанели на заказ в Лепеле: под кирпич и камень, с пенопластом, пеноплексом или каменной ватой. От ${price('penoplast')} руб/м², бесплатный замер, доставка по Беларуси.`}
 >
-  <section class="hero" aria-label="Одежда дома">
-    <p class="wordmark" aria-hidden="true">Одежда дома</p>
-    <Picture pictureAttributes={{ class: 'hero-photo' }} src={hero} formats={['avif', 'webp']} widths={[640, 1080, 1600, 2048]} sizes="100vw" alt="Двухэтажное здание: серый фасад под кирпич, тёмный цоколь под сланец" loading="eager" fetchpriority="high" />
-    <div class="wrap">
-      <div class="hero-caption">
-        <h1>Фасадные термопанели на&nbsp;заказ с&nbsp;утеплителем</h1>
-        <div>
-          <p class="lead">Тепло и отделка в одной панели: фасад <a href="/katalog/pod-kirpich/">под кирпич</a> или <a href="/katalog/pod-kamen/">под камень</a> от производителя в Лепеле.</p>
-          <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a><a class="btn ghost" href="/katalog/">Смотреть фактуры</a></div>
-        </div>
-      </div>
+  <script is:inline>
+    (() => {
+      const header = document.querySelector('.site-header');
+      const update = () => header.classList.toggle('at-top', scrollY < 24);
+      update();
+      addEventListener('scroll', update, { passive: true });
+    })();
+  </script>
+  <section class="hero" aria-label="Термопанели «Одежда дома»">
+    <div class="hero-text">
+      <h1>Фасадные термопанели<br /> на&nbsp;заказ с&nbsp;утеплителем</h1>
+      <p>Утепление и отделка под кирпич или камень в&nbsp;одной панели. Делаем в&nbsp;Лепеле, от&nbsp;{price('penoplast')}&nbsp;руб/м².</p>
+      <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a><a class="more" href="/katalog/">Смотреть фактуры</a></div>
+    </div>
+    <div class="hero-frame">
+      <Picture src={hero} formats={['avif', 'webp']} widths={[720, 1080, 1600, 2000]} sizes="(max-width: 860px) 178vw, 100vw" alt="Двухэтажное здание: серый фасад под кирпич, тёмный цоколь под сланец" loading="eager" fetchpriority="high" />
+      <a class="callout callout-wall" href="/katalog/pod-kirpich/"><b>Стены под кирпич</b>от {price('penoplast')} руб/м²</a>
+      <a class="callout callout-plinth" href="/katalog/dlya-cokolya/"><b>Цоколь под камень</b>от {price('penopleks')} руб/м²</a>
     </div>
   </section>
 

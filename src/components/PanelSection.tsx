@@ -21,7 +21,6 @@ const relief = (() => {
 export default function PanelSection({ insulation, thickness, colored }: { insulation: InsulationId; thickness: Thickness; colored: boolean }) {
   const name = insulations.find((i) => i.id === insulation)!.name;
   const width = thickness * S;
-  // На странице два разреза (для телефона и для широкого экрана), id узоров не должны совпадать
   const id = useId();
   return (
     <figure className="panel-section">
