@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import { colorExtra, insulations, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
 import { estimate, parseNumber, wallArea } from '../lib/calc';
-import { setOutfit, useOutfit } from '../lib/outfit';
-import type { Tile } from './FittingRoom';
 import LeadForm from './LeadForm';
 import PanelSection from './PanelSection';
 
 const rub = new Intl.NumberFormat('ru-RU');
 
-export default function Calculator({ initialInsulation = 'penoplast', initialTexture = '', tiles }: {
+export default function Calculator({ initialInsulation = 'penoplast', initialTexture = '' }: {
   initialInsulation?: InsulationId;
   initialTexture?: string;
-  /** Есть примерка на странице: фактуры стены и цоколя берём из неё */
-  tiles?: Tile[];
 }) {
   const [mode, setMode] = useState<'area' | 'house'>('area');
   const [areaText, setAreaText] = useState('120');
@@ -21,7 +17,6 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
   const [thickness, setThickness] = useState<Thickness>(50);
   const [colored, setColored] = useState(false);
   const [texture, setTexture] = useState(initialTexture);
-  const outfit = useOutfit();
 
   const area = mode === 'area' ? parseNumber(areaText) : wallArea({
     length: parseNumber(house.length), width: parseNumber(house.width),
@@ -29,12 +24,8 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
   });
   const result = estimate({ area, insulation, thickness, colored });
   const name = insulations.find((i) => i.id === insulation)!.name;
-  const chosen = tiles
-    ? ([['стена', outfit.wall], ['цоколь', outfit.base]] as const)
-      .flatMap(([part, id]) => { const t = tiles.find((x) => x.id === id); return t ? [`${part}: ${t.name}`] : []; }).join(', ')
-    : texture;
   const details = area
-    ? `${rub.format(area)} м², ${name} ${thickness / 10} см, ${colored ? 'цветная' : 'серая'}, ${chosen || 'фактура не выбрана'}, от ${rub.format(result.total)} руб`
+    ? `${rub.format(area)} м², ${name} ${thickness / 10} см, ${colored ? 'цветная' : 'серая'}, ${texture || 'фактура не выбрана'}, от ${rub.format(result.total)} руб`
     : undefined;
 
   const section = <PanelSection insulation={insulation} thickness={thickness} colored={colored} />;
@@ -85,32 +76,12 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
             <label><input type="radio" name="color" checked={colored} onChange={() => setColored(true)} /><span>Цветная, +{colorExtra} руб/м²</span></label>
           </div>
         </fieldset>
-        {tiles ? (
-          <fieldset>
-            <legend>Фактура (на цену не влияет)</legend>
-            <div className="outfit">
-              {([['wall', 'Стена'], ['base', 'Цоколь']] as const).map(([part, label]) => {
-                const tile = tiles.find((t) => t.id === outfit[part]);
-                return (
-                  <label key={part}><b>{label}</b>
-                    <span className="outfit-swatch" style={tile && { backgroundImage: `url(${tile.thumb})` }} />
-                    <select value={outfit[part]} onChange={(e) => setOutfit({ [part]: e.target.value })}>
-                      <option value="">Пока не выбрал</option>
-                      {tiles.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                    </select>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        ) : (
-          <label className="num wide">Фактура (на цену не влияет)
-            <select value={texture} onChange={(e) => setTexture(e.target.value)}>
-              <option value="">Пока не выбрал</option>
-              {textures.map((t) => <option key={t.id}>{t.name}</option>)}
-            </select>
-          </label>
-        )}
+        <label className="num wide">Фактура (на цену не влияет)
+          <select value={texture} onChange={(e) => setTexture(e.target.value)}>
+            <option value="">Пока не выбрал</option>
+            {textures.map((t) => <option key={t.id}>{t.name}</option>)}
+          </select>
+        </label>
       </div>
       <div className="calc-result">
         {section}

@@ -37,7 +37,7 @@ const schema = [
         <p class="lead">{page.lead}</p>
         <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a></div>
       </div>
-      <Render name={page.image} alt={`${page.h1}: визуализация`} eager />
+      <Render name={page.image} alt={page.h1} eager />
     </div>
     <dl class="cards points">{page.points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
   </section>

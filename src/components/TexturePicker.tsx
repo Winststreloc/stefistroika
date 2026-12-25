@@ -8,10 +8,10 @@ export default function TexturePicker({ items }: { items: TextureView[] }) {
   return (
     <div className="picker">
       <figure>
-        <img src={current.full} width={960} height={720} alt={`Термопанель «${current.name}», визуализация`} />
+        <img src={current.full} width={960} height={720} alt={`Термопанель «${current.name}»`} />
         <figcaption>
           <strong><a href={`/faktury/${current.id}/`}>{current.name}</a></strong>
-          <small>{current.size && `Панель ${current.size}. `}Визуализация по фото фактуры</small>
+          {current.size && <small>Панель {current.size}</small>}
         </figcaption>
       </figure>
       <div className="picker-list">
