@@ -1,0 +1,62 @@
+---
+import { Picture } from 'astro:assets';
+import hero from '../assets/site/hero.jpg';
+import montazh from '../assets/site/montazh.jpg';
+import Calculator from '../components/Calculator';
+import Faq from '../components/Faq.astro';
+import Projects from '../components/Projects.astro';
+import { insulations } from '../data/catalog';
+import { facts } from '../data/site';
+import Base from '../layouts/Base.astro';
+
+const services = [
+  ['Производство', 'Сами изготавливаем панели с пенопластом, пеноплексом и каменной ватой.'],
+  ['Подбор утеплителя', 'Считаем теплопотери и предлагаем подходящий тип и толщину.'],
+  ['Выбор отделки', 'Помогаем подобрать фактуру и цвет под стиль дома.'],
+  ['Бесплатный замер', 'Приедем, измерим и ответим на вопросы на месте.'],
+  ['Расчёт стоимости', 'Материалы, доставка и монтаж без скрытых платежей.'],
+  ['Доставка', 'Привезём панели прямо на участок, аккуратно и в срок.'],
+];
+---
+<Base
+  title="Фасадные термопанели с утеплителем — купить в Беларуси | Утепление и отделка дома"
+  description="Фасадные термопанели с утеплителем — для тёплого и красивого дома. Пенопласт, пеноплекс, каменная вата. Рассрочка, доставка по Беларуси, 9 видов фактур. Закажите расчёт прямо сейчас!"
+>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1>Фасадные термопанели с утеплителем для вашего дома</h1>
+      <p class="lead">Тепло и отделка в одной панели: фасад <a href="/katalog/pod-kirpich/">под кирпич</a> или <a href="/katalog/pod-kamen/">под камень</a> от производителя в Лепеле.</p>
+      <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a><a class="btn ghost" href="/katalog/">Смотреть каталог</a></div>
+      <dl class="facts">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+    </div>
+    <Picture class="hero-img" src={hero} formats={['avif', 'webp']} widths={[480, 800, 1200, 1680]} sizes="(max-width: 860px) 100vw, 56vw" alt="Дом с фасадом под светлый кирпич" loading="eager" fetchpriority="high" />
+  </section>
+
+  <section class="tint" id="raschet">
+    <div class="wrap">
+      <h2>Сколько стоит ваш фасад</h2>
+      <p class="lead">Цены из каталога. Итог меняется сразу.</p>
+      <Calculator client:visible />
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Три вида утеплителя</h2>
+    <div class="cards">
+      {insulations.map((i) => (
+        <article><h3>{i.name}</h3><p class="benefit">{i.benefit}</p><p>{i.text}</p><p class="price">от {i.prices[30]} руб/м²</p><a href={`/katalog/${i.id}/`}>Панели с утеплителем {i.from}</a></article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap split middle">
+    <Picture src={montazh} formats={['avif', 'webp']} widths={[480, 800, 1280]} sizes="(max-width: 860px) 100vw, 50vw" alt="Мастер прижимает панель под кирпич к стене" />
+    <div>
+      <h2>От замера до доставки</h2>
+      <dl class="services">{services.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="wrap"><h2>Готовые дома</h2><Projects limit={8} /></section>
+  <Faq />
+</Base>

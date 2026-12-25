@@ -1,0 +1,68 @@
+---
+import Calculator from '../../components/Calculator';
+import PriceTable from '../../components/PriceTable.astro';
+import Projects from '../../components/Projects.astro';
+import TexturePicker from '../../components/TexturePicker';
+import { insulations, thicknesses } from '../../data/catalog';
+import { landings, type Landing } from '../../data/landings';
+import { site } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+import { textureViews } from '../../lib/textures';
+
+export function getStaticPaths() {
+  return landings.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props as { page: Landing };
+const item = insulations.find((i) => i.id === page.insulation);
+const items = await textureViews(page.textures);
+const prices = (item ? [item] : insulations).flatMap((i) => Object.values(i.prices));
+const url = `${site.url}/katalog/${page.slug}/`;
+const areas = [100, 200];
+const rub = new Intl.NumberFormat('ru-RU');
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Product', name: page.h1, description: page.description, url,
+    image: `${site.url}${items[0].full}`, brand: { '@type': 'Brand', name: site.name },
+    offers: { '@type': 'AggregateOffer', priceCurrency: 'BYN', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, url },
+  },
+];
+---
+<Base title={page.title} description={page.description} schema={schema}
+  crumbs={[{ name: 'Каталог', href: '/katalog/' }, { name: page.name, href: `/katalog/${page.slug}/` }]}>
+  <section class="wrap page-head">
+    <h1>{page.h1}</h1>
+    <p class="lead">{page.lead}</p>
+    <dl class="cards points">{page.points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  {!item && <section class="tint"><div class="wrap"><h2>Фактуры</h2><TexturePicker client:visible items={items} /></div></section>}
+
+  <section class="wrap">
+    <h2>Цены</h2>
+    {item ? (
+      <div class="table-scroll">
+        <table class="prices">
+          <caption>Стоимость панелей без окраски, монтажа и доставки, руб.</caption>
+          <thead><tr><th scope="col">Толщина</th><th scope="col">1 м²</th>{areas.map((a) => <th scope="col">{a} м²</th>)}</tr></thead>
+          <tbody>{thicknesses.map((t) => <tr><th scope="row">{t} мм</th><td>от {item.prices[t]}</td>{areas.map((a) => <td>от {rub.format(item.prices[t] * a)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    ) : <PriceTable />}
+  </section>
+
+  <section class="tint" id="raschet">
+    <div class="wrap"><h2>Рассчитайте свой дом</h2><Calculator client:visible initialInsulation={page.insulation} /></div>
+  </section>
+
+  {item && <section class="wrap"><h2>Фактуры на выбор</h2><TexturePicker client:visible items={items} /></section>}
+
+  <section class="wrap split">
+    <h2>Вопросы</h2>
+    <div class="faq">{page.faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+  </section>
+  <section class="wrap"><h2>Готовые дома</h2><Projects limit={4} /></section>
+  <section class="wrap page-links">
+    <h2>Другие термопанели</h2>
+    <ul>{landings.filter((l) => l.slug !== page.slug).map((l) => <li><a href={`/katalog/${l.slug}/`}>{l.h1}</a></li>)}</ul>
+  </section>
+</Base>

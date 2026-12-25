@@ -1,0 +1,28 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Gallery from './Gallery';
+interface Props { limit?: number }
+/** Описания для поиска по картинкам и скринридеров. Ключ — имя файла без .jpg */
+const alts: Record<string, string> = {
+  '01': 'Двухэтажный дом с коричневым фасадом под кирпич',
+  '02': 'Дом с терракотовым фасадом под кирпич и тёмным цоколем',
+  '03': 'Дом с бежевым и бордовым фасадом',
+  '04': 'Светлый дом с терракотовыми углами и цоколем под кирпич',
+  '06': 'Белый фасад дома в процессе отделки',
+  '07': 'Серый фасад под кирпич с белыми углами',
+  '08': 'Дом с бежевым фасадом под камень',
+  '09': 'Эркер с отделкой под сланец',
+  '12': 'Дом: верх под светлый кирпич, низ под коричневый камень',
+  '15': 'Дом с красно-коричневым фасадом',
+  '16': 'Входная группа с отделкой под камень',
+};
+const files = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.jpg', { eager: true })).slice(0, Astro.props.limit);
+const photos = await Promise.all(files.map(async ([path, { default: src }]) => ({
+  thumb: (await getImage({ src, width: 480, height: 360, fit: 'cover', format: 'webp' })).src,
+  full: (await getImage({ src, format: 'webp' })).src,
+  width: src.width, height: src.height,
+  alt: alts[path.split('/').pop()!.replace('.jpg', '')] ?? 'Дом с отделкой фасада',
+})));
+---
+<Gallery client:visible photos={photos} />

@@ -1,0 +1,12 @@
+---
+import { COLOR_SURCHARGE, insulations, thicknesses } from '../data/catalog';
+---
+<div class="table-scroll">
+  <table class="prices">
+    <caption>Цена за м², руб. Фактура на цену не влияет, цветная панель: +{COLOR_SURCHARGE} руб/м².</caption>
+    <thead><tr><th scope="col">Утеплитель</th>{thicknesses.map((t) => <th scope="col">{t} мм</th>)}</tr></thead>
+    <tbody>
+      {insulations.map((i) => <tr><th scope="row">{i.name}</th>{thicknesses.map((t) => <td>от {i.prices[t]}</td>)}</tr>)}
+    </tbody>
+  </table>
+</div>

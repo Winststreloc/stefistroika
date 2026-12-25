@@ -1,0 +1,132 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/site/logo.png';
+import LeadForm from '../components/LeadForm';
+import { landings } from '../data/landings';
+import { nav, site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  contactBlock?: boolean;
+  noindex?: boolean;
+  /** Хлебные крошки без главной */
+  crumbs?: { name: string; href: string }[];
+  schema?: object[];
+}
+const { title, description, contactBlock = true, noindex = false, crumbs = [], schema = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  url: site.url,
+  image: `${site.url}/og.jpg`,
+  telephone: site.phone,
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'ул. Радужная, 15', addressLocality: 'д. Старый Лепель', addressRegion: 'Витебская обл.', postalCode: '211185', addressCountry: 'BY' },
+  openingHours: 'Mo-Sa 08:00-22:00',
+  sameAs: [site.instagram, site.tiktok],
+};
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Главная', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: site.url + c.href })),
+};
+const jsonLd = [business, ...(crumbs.length ? [breadcrumbs] : []), ...schema];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}/og.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content={site.name} />
+    {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
+    {site.yandexVerification && <meta name="yandex-verification" content={site.yandexVerification} />}
+    {jsonLd.map((data) => <script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />)}
+    {/* Google Ads загружается только на боевом домене */}
+    <script is:inline define:vars={{ adsId: site.googleAdsId, host: new URL(site.url).host }}>
+      if (location.hostname === host) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', adsId);
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + adsId;
+        document.head.append(s);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Перейти к содержимому</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="/"><Image src={logo} alt={`${site.name} — на главную`} width={190} densities={[1, 2]} loading="eager" /></a>
+        <nav aria-label="Основная навигация">
+          {nav.map((n) => <a href={n.href} aria-current={Astro.url.pathname === n.href ? 'page' : n.href !== '/' && Astro.url.pathname.startsWith(n.href) ? 'true' : undefined}>{n.label}</a>)}
+        </nav>
+        <a class="header-phone" href={site.phoneHref}>{site.phone}</a>
+        <a class="btn small" href="/#raschet">Рассчитать цену</a>
+      </div>
+    </header>
+    <main id="main">
+      {crumbs.length > 0 && (
+        <nav class="crumbs wrap" aria-label="Хлебные крошки">
+          <a href="/">Главная</a>
+          {crumbs.map((c, i) => <><span aria-hidden="true">/</span>{i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</>)}
+        </nav>
+      )}
+      <slot />
+      {contactBlock && (
+        <section class="contact-block" id="zayavka">
+          <div class="wrap split">
+            <div>
+              <h2>Поможем выбрать и посчитать</h2>
+              <p>Оставьте телефон: подскажем утеплитель, договоримся о бесплатном замере и назовём цену.</p>
+              <p class="big-phone"><a href={site.phoneHref}>{site.phone}</a><br /><small>{site.hours}</small></p>
+            </div>
+            <LeadForm client:visible />
+          </div>
+        </section>
+      )}
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <strong>{site.name}</strong>
+          <p>Фасадные термопанели: утепление и отделка в одном решении.</p>
+          <p><a href={site.instagram} rel="noopener">Instagram</a> · <a href={site.tiktok} rel="noopener">TikTok</a></p>
+        </div>
+        <div>
+          <strong>Термопанели</strong>
+          <ul>{landings.map((l) => <li><a href={`/katalog/${l.slug}/`}>{l.name}</a></li>)}</ul>
+        </div>
+        <div>
+          <strong>Контакты</strong>
+          <ul>
+            <li><a href={site.phoneHref}>{site.phone}</a></li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={site.mapUrl} rel="noopener">{site.address}</a></li>
+            <li>{site.hours}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap footer-legal"><span>© {new Date().getFullYear()} {site.owner}</span><a href="/privacy-policy/">Политика конфиденциальности</a></div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+---
+import { faq } from '../data/site';
+---
+<section class="wrap split" id="vopros-otvet">
+  <h2>Частые вопросы</h2>
+  <div class="faq">{faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+</section>

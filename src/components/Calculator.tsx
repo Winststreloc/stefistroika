@@ -1,0 +1,88 @@
+import { useState } from 'react';
+import { COLOR_SURCHARGE, insulations, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
+import { estimate, parseNumber, wallArea } from '../lib/calc';
+import LeadForm from './LeadForm';
+
+const rub = new Intl.NumberFormat('ru-RU');
+
+export default function Calculator({ initialInsulation = 'penoplast' }: { initialInsulation?: InsulationId }) {
+  const [mode, setMode] = useState<'area' | 'house'>('area');
+  const [areaText, setAreaText] = useState('120');
+  const [house, setHouse] = useState({ length: '10', width: '8', height: '3', openings: '15' });
+  const [insulation, setInsulation] = useState<InsulationId>(initialInsulation);
+  const [thickness, setThickness] = useState<Thickness>(50);
+  const [texture, setTexture] = useState('');
+  const [colored, setColored] = useState(false);
+
+  const area = mode === 'area' ? parseNumber(areaText) : wallArea({
+    length: parseNumber(house.length), width: parseNumber(house.width),
+    height: parseNumber(house.height), openings: parseNumber(house.openings),
+  });
+  const result = estimate({ area, insulation, thickness, colored });
+  const name = insulations.find((i) => i.id === insulation)!.name;
+  const details = area
+    ? `${rub.format(area)} м², ${name} ${thickness} мм, ${texture || 'фактура не выбрана'}, ${colored ? 'цветная' : 'без окраски'}, от ${rub.format(result.total)} руб`
+    : undefined;
+
+  return (
+    <div className="calc">
+      <div className="calc-inputs">
+        <fieldset>
+          <legend>Площадь фасада</legend>
+          <div className="segments">
+            <label><input type="radio" name="mode" checked={mode === 'area'} onChange={() => setMode('area')} /><span>Знаю площадь</span></label>
+            <label><input type="radio" name="mode" checked={mode === 'house'} onChange={() => setMode('house')} /><span>По размерам дома</span></label>
+          </div>
+          {mode === 'area' ? (
+            <label className="num">Площадь, м²<input inputMode="decimal" value={areaText} onChange={(e) => setAreaText(e.target.value)} /></label>
+          ) : (
+            <>
+              <div className="nums">
+                {([['length', 'Длина, м'], ['width', 'Ширина, м'], ['height', 'Высота стен, м'], ['openings', 'Окна и двери, м²']] as const).map(([key, label]) => (
+                  <label className="num" key={key}>{label}<input inputMode="decimal" value={house[key]} onChange={(e) => setHouse({ ...house, [key]: e.target.value })} /></label>
+                ))}
+              </div>
+              <p className="hint">Фронтоны не учтены. Точную площадь посчитаем на бесплатном замере.</p>
+            </>
+          )}
+        </fieldset>
+        <fieldset>
+          <legend>Утеплитель</legend>
+          <div className="segments">
+            {insulations.map((i) => (
+              <label key={i.id}><input type="radio" name="insulation" checked={insulation === i.id} onChange={() => setInsulation(i.id)} /><span>{i.name}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Толщина</legend>
+          <div className="segments">
+            {thicknesses.map((t) => (
+              <label key={t}><input type="radio" name="thickness" checked={thickness === t} onChange={() => setThickness(t)} /><span>{t} мм</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="num wide">Фактура (на цену не влияет)
+          <select value={texture} onChange={(e) => setTexture(e.target.value)}>
+            <option value="">Пока не выбрал</option>
+            {textures.map((t) => <option key={t.id}>{t.name}</option>)}
+          </select>
+        </label>
+        <label className="check"><input type="checkbox" checked={colored} onChange={(e) => setColored(e.target.checked)} />Цветная панель, +{COLOR_SURCHARGE} руб/м²</label>
+      </div>
+      <div className="calc-result">
+        <div aria-live="polite">
+          {area > 0 ? (
+            <>
+              <p className="calc-label">Панели на {rub.format(area)} м²</p>
+              <p className="calc-total">от {rub.format(result.total)} руб</p>
+              <p>от {result.perMeter} руб/м², {result.delivery}.</p>
+            </>
+          ) : <p className="calc-label">Укажите размеры, и мы покажем цену.</p>}
+        </div>
+        <p className="hint">Без монтажа и доставки. Точную цену назовём после замера.</p>
+        <LeadForm details={details} button="Получить точный расчёт" />
+      </div>
+    </div>
+  );
+}

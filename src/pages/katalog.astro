@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import panel from '../assets/panels/panel.png';
+import PriceTable from '../components/PriceTable.astro';
+import Projects from '../components/Projects.astro';
+import TexturePicker from '../components/TexturePicker';
+import { COLOR_SURCHARGE, insulations, thicknesses } from '../data/catalog';
+import Base from '../layouts/Base.astro';
+import { textureViews } from '../lib/textures';
+
+const items = await textureViews();
+---
+<Base
+  title="Фасадные термопанели с утеплителем — цены от 35 руб/м², каталог"
+  crumbs={[{ name: 'Каталог', href: '/katalog/' }]}
+  description="Цены на фасадные термопанели: пенопласт от 35, пеноплекс от 40, каменная вата от 45 руб/м². 9 фактур под кирпич и камень, окраска в массе, доставка по Беларуси."
+>
+  <section class="wrap split middle page-head">
+    <div>
+      <h1>Каталог термопанелей</h1>
+      <p class="lead">Декоративный слой под кирпич или камень и утеплитель в одной панели. Выберите фактуру, утеплитель и толщину.</p>
+      <div class="actions"><a class="btn" href="/#raschet">Рассчитать цену</a></div>
+    </div>
+    <Image src={panel} alt="Термопанель под кирпич со слоем утеплителя" width={600} height={420} fit="cover" loading="eager" />
+  </section>
+
+  <section class="tint">
+    <div class="wrap">
+      <h2>9 фактур на выбор</h2>
+      <p class="lead">Панель можно окрасить в массе: цвет не выгорает. Доплата {COLOR_SURCHARGE} руб/м².</p>
+      <TexturePicker client:visible items={items} />
+      <p class="after">Отдельно: <a href="/katalog/pod-kirpich/">термопанели под кирпич</a> и <a href="/katalog/pod-kamen/">термопанели под камень</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="termopaneli">
+    <h2>Цены</h2>
+    <PriceTable />
+    <div class="cards">
+      {insulations.map((i) => (
+        <article id={i.anchor}>
+          <h3>Термопанели с утеплителем {i.from}</h3>
+          <p>{i.text}</p>
+          <ul class="price-list">{thicknesses.map((t) => <li><span>{t} мм</span><strong>от {i.prices[t]} руб/м²</strong></li>)}</ul>
+          <p class="after"><a href={`/katalog/${i.id}/`}>Подробнее о панелях {i.from}</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap"><h2>Готовые дома</h2><Projects /></section>
+</Base>

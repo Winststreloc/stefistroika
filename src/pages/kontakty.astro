@@ -1,0 +1,26 @@
+---
+import Faq from '../components/Faq.astro';
+import LeadForm from '../components/LeadForm';
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Контакты | Фасадные панели с утеплителем в Беларуси"
+  description="Свяжитесь с нами для консультации, расчёта или чтобы заказать фасадные панели с утеплителем. Адрес, телефон, форма обратной связи. Работаем по всей Беларуси."
+  contactBlock={false}
+  crumbs={[{ name: 'Контакты', href: '/kontakty/' }]}
+>
+  <section class="wrap split page-head">
+    <div>
+      <h1>Контакты</h1>
+      <p class="big-phone"><a href={site.phoneHref}>{site.phone}</a><br /><small>{site.hours}</small></p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p>{site.address}<br /><a href={site.mapUrl} rel="noopener">Открыть в Яндекс Картах</a></p>
+    </div>
+    <div><h2>Напишите нам</h2><LeadForm client:load withMessage button="Отправить" /></div>
+  </section>
+  <section class="wrap">
+    <iframe class="map" loading="lazy" title="Старый Лепель, Радужная 15 на карте" src={`https://maps.google.com/maps?q=${encodeURIComponent('Старый Лепель, Радужная 15')}&t=m&z=14&output=embed&iwloc=near`}></iframe>
+  </section>
+  <Faq />
+</Base>
