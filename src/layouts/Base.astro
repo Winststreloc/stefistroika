@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/manrope';
+import '@fontsource-variable/piazzolla';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/site/logo.png';
@@ -14,11 +15,12 @@ interface Props {
   description: string;
   contactBlock?: boolean;
   noindex?: boolean;
+  bodyClass?: string;
   /** Хлебные крошки без главной */
   crumbs?: { name: string; href: string }[];
   schema?: object[];
 }
-const { title, description, contactBlock = true, noindex = false, crumbs = [], schema = [] } = Astro.props;
+const { title, description, contactBlock = true, noindex = false, bodyClass, crumbs = [], schema = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const business = {
   '@context': 'https://schema.org',
@@ -74,7 +76,7 @@ const jsonLd = [business, ...(crumbs.length ? [breadcrumbs] : []), ...schema];
       }
     </script>
   </head>
-  <body>
+  <body class={bodyClass}>
     <a class="skip" href="#main">Перейти к содержимому</a>
     <header class="site-header">
       <div class="wrap">

@@ -1,0 +1,74 @@
+/* Главная: примерка фасада. Шрифт и цвета общие, они в global.css. */
+.home h1 { font-size: clamp(2.45rem, 5.9vw, 4.7rem); line-height: .98; margin: 0; }
+
+.home-head { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px 48px; align-items: end; padding-block: clamp(26px, 3.4vw, 46px) clamp(22px, 2.6vw, 34px); }
+.home-head .lead { margin: 0 0 .3em; font-size: 1.08rem; color: var(--ink); }
+
+/* --m — сколько пикселей в метре стены. Масштаб постоянный: на широком экране видно больше стены, а не крупнее кирпич. */
+.fitting { --m: clamp(150px, 21svh, 190px); position: relative; padding-block: calc(.3 * var(--m)) calc(.34 * var(--m)); min-height: calc(3.2 * var(--m)); background: #8f8f88; }
+.facade { position: absolute; inset: 0; overflow: hidden; }
+.cladding { position: absolute; inset-inline: 0; }
+.cladding > div { position: absolute; inset: 0; filter: contrast(1.22) brightness(1.1); }
+.cladding .mounting { animation: mount .7s steps(6) both; }
+.fac-wall { top: 0; bottom: calc(.62 * var(--m)); }
+.fac-wall > div { background-position: center bottom; }
+.fac-wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(28 16 24 / .5), rgb(28 16 24 / .28) calc(.34 * var(--m)), transparent calc(.37 * var(--m))), linear-gradient(105deg, rgb(255 240 214 / .2), transparent 45%, rgb(28 16 24 / .2)); }
+.fac-base { bottom: calc(.12 * var(--m)); height: calc(.5 * var(--m)); }
+.fac-base > div { background-position: center top; }
+.fac-base::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(28 16 24 / .62), rgb(28 16 24 / .18) 22%, rgb(28 16 24 / .22)); }
+.fac-eave, .fac-ledge, .fac-ground { position: absolute; inset-inline: 0; }
+.fac-eave { top: 0; height: calc(.09 * var(--m)); background: linear-gradient(#fafaf8 72%, #b4b5b0 72%); }
+.fac-ledge { bottom: calc(.59 * var(--m)); height: calc(.055 * var(--m)); background: linear-gradient(#fafaf8 60%, #c2c3be 60%); }
+.fac-ground { bottom: 0; height: calc(.12 * var(--m)); background: linear-gradient(#77786f, #b3b4ae 40%); }
+.fac-openings { position: absolute; inset-block: 0; left: 50%; translate: -50%; }
+.fac-openings svg { position: absolute; overflow: visible; }
+.fac-window { width: calc(1.5 * var(--m)); left: calc(.42 * var(--m)); bottom: calc(1.24 * var(--m)); }
+.fac-door { width: calc(1.1 * var(--m)); left: calc(2.72 * var(--m)); bottom: calc(.12 * var(--m)); }
+@keyframes mount { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+
+.fitting > .wrap, .fitting .wrap { position: relative; }
+.fitting .fac-openings { position: absolute; }
+.fitting-panel { width: 408px; margin-left: auto; padding: 24px; background: #fff; border-radius: var(--r); box-shadow: 0 18px 30px -12px rgb(28 16 24 / .55); }
+.fitting-panel h2 { font-size: 1.75rem; margin-bottom: .55em; }
+.fitting-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.fitting-parts fieldset { margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.swatches label { position: relative; aspect-ratio: 1; cursor: pointer; }
+.swatches input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.swatches span { display: block; height: 100%; background-size: cover; filter: contrast(1.15) brightness(1.08); }
+.swatches label:hover span { outline: 2px solid #8d8289; }
+.swatches input:checked + span { outline: 3px solid var(--plum); box-shadow: inset 0 0 0 3px #fff; }
+.swatches input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+.swatch-name { display: block; min-height: 2.7em; margin-top: 10px; font-size: .95rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.fitting-panel .btn { width: 100%; margin-top: 8px; }
+.fitting-panel .hint { margin: 12px 0 0; font-size: .85rem; line-height: 1.45; }
+
+.houses { background: var(--concrete-dark); }
+.houses-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; margin-bottom: 24px; }
+.houses-head > * { margin: 0; }
+.houses .lead { color: var(--ink); }
+
+.home .cards article { border: 0; padding: 0; }
+
+@media (max-width: 1140px) { .fac-door { display: none; } }
+@media (max-width: 860px) {
+  .home-head { grid-template-columns: minmax(0, 1fr); }
+  .fitting { --m: clamp(80px, 23vw, 130px); padding: 0; min-height: 0; background: #fff; }
+  .facade { position: relative; height: calc(2.95 * var(--m)); }
+  .fitting { --header: 117px; }
+  .fac-window { left: calc(.2 * var(--m)); }
+  .fac-door { display: block; left: calc(2.3 * var(--m)); }
+  .fitting-panel { width: auto; padding: 24px 0 28px; box-shadow: none; }
+}
+@media (max-width: 560px) {
+  .fitting { --header: 100px; }
+  .fitting-parts { gap: 18px; }
+}
+/* Стена остаётся на экране под шапкой, пока выбирают образцы. На низком экране она закрыла бы сами образцы. */
+@media (max-width: 860px) and (min-height: 600px) {
+  .facade { position: sticky; top: var(--header); z-index: 1; }
+  .fitting-panel :is(input, a) { scroll-margin-top: calc(2.95 * var(--m)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cladding .mounting { animation: none; }
+}

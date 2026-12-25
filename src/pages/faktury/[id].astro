@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Calculator from '../../components/Calculator';
 import Render from '../../components/Render.astro';
 import PriceTable from '../../components/PriceTable.astro';
-import { insulations, textures, thicknesses, type Texture } from '../../data/catalog';
+import { colorExtra, insulations, textures, thicknesses, type Texture } from '../../data/catalog';
 import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 import { textureImage } from '../../lib/textures';
@@ -20,12 +20,12 @@ const url = `${site.url}/faktury/${t.id}/`;
 const photo = textureImage(t.id);
 const description = `Фасадная термопанель ${kind.text} «${t.name}» с утеплителем на заказ. От ${min} руб/м², пенопласт, пеноплекс или каменная вата 30–100 мм. Доставка по Беларуси.`;
 const specs: [string, string][] = [
-  ['Лицевой слой', 'Цемент М500, песок, фиброволокно, 10–14 мм'],
+  ['Лицевой слой', 'Цемент М500, песок, фиброволокно, около 2 см'],
   ['Утеплитель', insulations.map((i) => i.name.toLowerCase()).join(', ')],
   ['Толщина утеплителя', `${thicknesses.join(', ')} мм`],
   ...(t.panelSize ? [['Размер панели', t.panelSize] as [string, string]] : []),
   ...(t.weight ? [['Вес', t.weight] as [string, string]] : []),
-  ['Поверхность', 'Серый бетон без окраски, под покраску'],
+  ['Поверхность', `Серый бетон под покраску или цветная, плюс ${colorExtra} руб/м²`],
   ['Цена', `от ${min} руб/м²`],
 ];
 const schema = [{

@@ -3,16 +3,16 @@ import PriceTable from '../components/PriceTable.astro';
 import Render from '../components/Render.astro';
 import Projects from '../components/Projects.astro';
 import TexturePicker from '../components/TexturePicker';
-import { insulations, textures, thicknesses } from '../data/catalog';
+import { colorExtra, insulations, price, textures, thicknesses } from '../data/catalog';
 import Base from '../layouts/Base.astro';
 import { textureViews } from '../lib/textures';
 
 const items = await textureViews();
 ---
 <Base
-  title="Фасадные термопанели с утеплителем — цены от 35 руб/м², каталог"
+  title={`Фасадные термопанели с утеплителем — цены от ${price('penoplast')} руб/м², каталог`}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }]}
-  description="Цены на фасадные термопанели: пенопласт от 35, пеноплекс от 40, каменная вата от 45 руб/м². 9 фактур под кирпич и камень, панели под покраску, доставка по Беларуси."
+  description={`Цены на фасадные термопанели: пенопласт от ${price('penoplast')}, пеноплекс от ${price('penopleks')}, каменная вата от ${price('kamennaya-vata')} руб/м². 9 фактур под кирпич и камень, панели под покраску или цветные, доставка по Беларуси.`}
 >
   <section class="wrap split middle page-head">
     <div>
@@ -26,7 +26,7 @@ const items = await textureViews();
   <section class="tint">
     <div class="wrap">
       <h2>9 фактур на выбор</h2>
-      <p class="lead">Все панели из серого бетона, без окраски. Рассчитаны под покраску.</p>
+      <p class="lead">На фото панели из серого бетона, под покраску. Можно заказать цветные: плюс {colorExtra} руб/м².</p>
       <TexturePicker client:visible items={items} />
       <p class="after">Отдельно: <a href="/katalog/pod-kirpich/">термопанели под кирпич</a>, <a href="/katalog/pod-kamen/">термопанели под камень</a> и <a href="/katalog/dlya-cokolya/">панели для цоколя</a>.</p>
       <p class="link-row">{textures.map((t) => <a href={`/faktury/${t.id}/`}>{t.name}</a>)}</p>
@@ -48,5 +48,5 @@ const items = await textureViews();
     </div>
   </section>
 
-  <section class="wrap"><h2>Готовые дома</h2><Projects /></section>
+  <section class="wrap"><h2>Готовые дома</h2><Projects lead="12" /></section>
 </Base>

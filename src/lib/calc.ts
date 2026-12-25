@@ -1,6 +1,7 @@
 import {
+  colorExtra,
   deliveryTiers,
-  insulations,
+  price,
   type InsulationId,
   type Thickness,
 } from '../data/catalog';
@@ -21,9 +22,9 @@ export function estimate(input: {
   area: number;
   insulation: InsulationId;
   thickness: Thickness;
+  colored?: boolean;
 }) {
-  const item = insulations.find((i) => i.id === input.insulation)!;
-  const perMeter = item.prices[input.thickness];
+  const perMeter = price(input.insulation, input.thickness) + (input.colored ? colorExtra : 0);
   return {
     perMeter,
     total: Math.round(perMeter * input.area),

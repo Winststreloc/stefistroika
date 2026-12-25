@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 
 export interface Photo { thumb: string; full: string; width: number; height: number; alt: string }
 
-export default function Gallery({ photos }: { photos: Photo[] }) {
+export default function Gallery({ photos, lead = false }: { photos: Photo[]; lead?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
   const photo = index === null ? null : photos[index];
@@ -15,7 +15,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <div className="gallery">
+      <div className={lead ? 'gallery gallery-lead' : 'gallery'}>
         {photos.map((p, i) => (
           <button key={p.full} type="button" aria-label={`Открыть фото: ${p.alt}`} onClick={() => { setIndex(i); dialog.current?.showModal(); }}>
             <img src={p.thumb} width={480} height={360} alt={p.alt} loading="lazy" />

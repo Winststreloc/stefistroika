@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export interface TextureView { id: string; name: string; thumb: string; full: string }
+export interface TextureView { id: string; name: string; size?: string; thumb: string; full: string }
 
 export default function TexturePicker({ items }: { items: TextureView[] }) {
   const [current, setCurrent] = useState(items[0]);
@@ -11,7 +11,7 @@ export default function TexturePicker({ items }: { items: TextureView[] }) {
         <img src={current.full} width={960} height={720} alt={`Термопанель «${current.name}», визуализация`} />
         <figcaption>
           <strong><a href={`/faktury/${current.id}/`}>{current.name}</a></strong>
-          <small>Визуализация по фото фактуры</small>
+          <small>{current.size && `Панель ${current.size}. `}Визуализация по фото фактуры</small>
         </figcaption>
       </figure>
       <div className="picker-list">

@@ -4,10 +4,13 @@ import { estimate, isPhone, parseNumber, wallArea } from '../src/lib/calc';
 describe('estimate', () => {
   const base = { insulation: 'penoplast', thickness: 50 } as const;
   it('multiplies the catalog price by area', () => {
-    expect(estimate({ ...base, area: 120 })).toMatchObject({ perMeter: 40, total: 4800 });
+    expect(estimate({ ...base, area: 120 })).toMatchObject({ perMeter: 50, total: 6000 });
   });
   it('uses the price of the chosen insulation and thickness', () => {
-    expect(estimate({ area: 10, insulation: 'kamennaya-vata', thickness: 100 })).toMatchObject({ perMeter: 71, total: 710 });
+    expect(estimate({ area: 10, insulation: 'kamennaya-vata', thickness: 100 })).toMatchObject({ perMeter: 85, total: 850 });
+  });
+  it('adds the surcharge for colored panels', () => {
+    expect(estimate({ ...base, area: 120, colored: true })).toMatchObject({ perMeter: 70, total: 8400 });
   });
   it.each([
     [100, 'покупатель'], [100.5, 'пополам'], [101, 'пополам'], [300, 'пополам'], [301, 'бесплатно'],

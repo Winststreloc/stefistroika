@@ -1,7 +1,7 @@
 ---
 import Calculator from '../../components/Calculator';
 import PriceTable from '../../components/PriceTable.astro';
-import { deliveryTiers, insulations } from '../../data/catalog';
+import { deliveryTiers, insulations, price } from '../../data/catalog';
 import { cities, type City } from '../../data/cities';
 import { projects } from '../../data/projects';
 import Base from '../../layouts/Base.astro';
@@ -18,8 +18,8 @@ const rub = new Intl.NumberFormat('ru-RU');
 const local = projects.filter((p) => city.name.includes(p.town));
 ---
 <Base
-  title={`Термопанели ${city.inCity} — от 35 руб/м² от производителя`}
-  description={`Фасадные термопанели ${city.inCity} под кирпич и камень, изготовление на заказ. От 35 руб/м², бесплатный замер${city.km ? `, доставка из Лепеля (${city.km} км)` : ', самовывоз со склада'}.`}
+  title={`Термопанели ${city.inCity} — от ${price('penoplast')} руб/м² от производителя`}
+  description={`Фасадные термопанели ${city.inCity} под кирпич и камень, изготовление на заказ. От ${price('penoplast')} руб/м², бесплатный замер${city.km ? `, доставка из Лепеля (${city.km} км)` : ', самовывоз со склада'}.`}
   crumbs={[{ name: 'Оплата и доставка', href: '/oplata-i-dostavka/' }, { name: city.name, href: `/termopaneli/${city.slug}/` }]}
 >
   <section class="wrap page-head">

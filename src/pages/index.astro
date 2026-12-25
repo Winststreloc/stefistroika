@@ -1,15 +1,18 @@
 ---
 import { Picture } from 'astro:assets';
-import hero from '../assets/render/hero.jpg';
 import montazh from '../assets/site/montazh.jpg';
 import Calculator from '../components/Calculator';
+import FittingRoom from '../components/FittingRoom';
 import Faq from '../components/Faq.astro';
 import Render from '../components/Render.astro';
 import Projects from '../components/Projects.astro';
-import { insulations } from '../data/catalog';
+import { insulations, price } from '../data/catalog';
 import { facts } from '../data/site';
 import Base from '../layouts/Base.astro';
+import { wallTiles } from '../lib/textures';
+import '../styles/home.css';
 
+const tiles = await wallTiles();
 const services = [
   ['Производство', 'Сами изготавливаем панели с пенопластом, пеноплексом и каменной ватой.'],
   ['Подбор утеплителя', 'Считаем теплопотери и предлагаем подходящий тип и толщину.'],
@@ -20,24 +23,30 @@ const services = [
 ];
 ---
 <Base
-  title="Фасадные термопанели на заказ с утеплителем — от 35 руб/м², Беларусь"
-  description="Изготавливаем фасадные термопанели на заказ в Лепеле: под кирпич и камень, с пенопластом, пеноплексом или каменной ватой. От 35 руб/м², бесплатный замер, доставка по Беларуси."
+  bodyClass="home"
+  title={`Фасадные термопанели на заказ с утеплителем — от ${price('penoplast')} руб/м², Беларусь`}
+  description={`Изготавливаем фасадные термопанели на заказ в Лепеле: под кирпич и камень, с пенопластом, пеноплексом или каменной ватой. От ${price('penoplast')} руб/м², бесплатный замер, доставка по Беларуси.`}
 >
-  <section class="hero wrap">
-    <div class="hero-text">
-      <h1>Фасадные термопанели на заказ с утеплителем</h1>
-      <p class="lead">Тепло и отделка в одной панели: фасад <a href="/katalog/pod-kirpich/">под кирпич</a> или <a href="/katalog/pod-kamen/">под камень</a> от производителя в Лепеле.</p>
-      <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a><a class="btn ghost" href="/katalog/">Смотреть каталог</a></div>
-      <dl class="facts">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
-    </div>
-    <figure class="render"><Picture class="hero-img" src={hero} formats={['avif', 'webp']} widths={[480, 800, 1200, 1800]} sizes="(max-width: 860px) 100vw, 56vw" alt="Визуализация: стена с термопанелями под кирпич и цоколь под сланец" loading="eager" fetchpriority="high" /><figcaption>Визуализация: стены «Кладка короед», цоколь «Выветренный сланец»</figcaption></figure>
+  <div class="home-head wrap">
+    <h1>Фасадные термопанели на&nbsp;заказ с&nbsp;утеплителем</h1>
+    <p class="lead">Тепло и отделка в одной панели: фасад <a href="/katalog/pod-kirpich/">под кирпич</a> или <a href="/katalog/pod-kamen/">под камень</a> от производителя в Лепеле.</p>
+  </div>
+  <section class="fitting" id="primerka" aria-label="Примерка фасада">
+    <FittingRoom client:load tiles={tiles} />
   </section>
 
-  <section class="tint" id="raschet">
+  <section id="raschet">
     <div class="wrap">
       <h2>Сколько стоит ваш фасад</h2>
       <p class="lead">Цены из каталога. Итог меняется сразу.</p>
-      <Calculator client:visible />
+      <Calculator client:visible tiles={tiles} />
+    </div>
+  </section>
+
+  <section class="houses">
+    <div class="wrap">
+      <div class="houses-head"><h2>Готовые дома</h2><p class="lead">{facts.map((f) => `${f.value} ${f.label}`).join(', ')}.</p></div>
+      <Projects limit={5} lead="12" />
     </div>
   </section>
 
@@ -58,6 +67,5 @@ const services = [
     </div>
   </section>
 
-  <section class="wrap"><h2>Готовые дома</h2><Projects limit={8} /></section>
   <Faq />
 </Base>
