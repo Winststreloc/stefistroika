@@ -100,9 +100,9 @@ input[aria-invalid='true'] { border: 2px solid var(--red); }
 
 .picker { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(20px, 4vw, 48px); margin-top: 28px; }
 .picker figure { margin: 0; }
-.picker figure img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.picker figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .picker figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 56px; font-size: 1.15rem; }
-.picker figcaption .check { font-size: 1rem; }
+.picker figcaption small { font-size: .85rem; color: var(--muted); }
 .picker-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-content: start; }
 .picker-list button { padding: 0 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: .92rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
 .picker-list img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 8px; }

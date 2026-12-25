@@ -49,7 +49,7 @@ const schema = [
     {item ? (
       <div class="table-scroll">
         <table class="prices">
-          <caption>Стоимость панелей без окраски, монтажа и доставки, руб.</caption>
+          <caption>Стоимость панелей без покраски, монтажа и доставки, руб.</caption>
           <thead><tr><th scope="col">Толщина</th><th scope="col">1 м²</th>{areas.map((a) => <th scope="col">{a} м²</th>)}</tr></thead>
           <tbody>{thicknesses.map((t) => <tr><th scope="row">{t} мм</th><td>от {item.prices[t]}</td>{areas.map((a) => <td>от {rub.format(item.prices[t] * a)}</td>)}</tr>)}</tbody>
         </table>

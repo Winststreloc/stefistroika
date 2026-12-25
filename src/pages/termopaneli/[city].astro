@@ -12,7 +12,7 @@ export function getStaticPaths() {
 }
 const { city } = Astro.props as { city: City };
 const { example: ex } = city;
-const total = estimate({ area: ex.area, insulation: ex.insulation, thickness: ex.thickness, colored: false });
+const total = estimate({ area: ex.area, insulation: ex.insulation, thickness: ex.thickness });
 const material = insulations.find((i) => i.id === ex.insulation)!;
 const rub = new Intl.NumberFormat('ru-RU');
 const local = projects.filter((p) => city.name.includes(p.town));

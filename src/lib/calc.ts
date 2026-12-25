@@ -1,5 +1,4 @@
 import {
-  COLOR_SURCHARGE,
   deliveryTiers,
   insulations,
   type InsulationId,
@@ -22,10 +21,9 @@ export function estimate(input: {
   area: number;
   insulation: InsulationId;
   thickness: Thickness;
-  colored: boolean;
 }) {
   const item = insulations.find((i) => i.id === input.insulation)!;
-  const perMeter = item.prices[input.thickness] + (input.colored ? COLOR_SURCHARGE : 0);
+  const perMeter = item.prices[input.thickness];
   return {
     perMeter,
     total: Math.round(perMeter * input.area),

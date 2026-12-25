@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { estimate, isPhone, parseNumber, wallArea } from '../src/lib/calc';
 
 describe('estimate', () => {
-  const base = { insulation: 'penoplast', thickness: 50, colored: false } as const;
+  const base = { insulation: 'penoplast', thickness: 50 } as const;
   it('multiplies the catalog price by area', () => {
     expect(estimate({ ...base, area: 120 })).toMatchObject({ perMeter: 40, total: 4800 });
   });
-  it('adds the colour surcharge per square metre', () => {
-    expect(estimate({ area: 10, insulation: 'kamennaya-vata', thickness: 100, colored: true })).toMatchObject({ perMeter: 81, total: 810 });
+  it('uses the price of the chosen insulation and thickness', () => {
+    expect(estimate({ area: 10, insulation: 'kamennaya-vata', thickness: 100 })).toMatchObject({ perMeter: 71, total: 710 });
   });
   it.each([
     [100, 'покупатель'], [100.5, 'пополам'], [101, 'пополам'], [300, 'пополам'], [301, 'бесплатно'],

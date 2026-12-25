@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Calculator from '../../components/Calculator';
 import Render from '../../components/Render.astro';
 import PriceTable from '../../components/PriceTable.astro';
-import { COLOR_SURCHARGE, insulations, textures, thicknesses, type Texture } from '../../data/catalog';
+import { insulations, textures, thicknesses, type Texture } from '../../data/catalog';
 import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 import { textureImage } from '../../lib/textures';
@@ -25,22 +25,21 @@ const specs: [string, string][] = [
   ['Толщина утеплителя', `${thicknesses.join(', ')} мм`],
   ...(t.panelSize ? [['Размер панели', t.panelSize] as [string, string]] : []),
   ...(t.weight ? [['Вес', t.weight] as [string, string]] : []),
-  ['Цвет', t.colors?.join(', ') ?? 'Окраска в массе, оттенок подбираем с вами'],
-  ['Цена', `от ${min} руб/м², цветная на ${COLOR_SURCHARGE} руб/м² дороже`],
+  ['Поверхность', 'Серый бетон без окраски, под покраску'],
+  ['Цена', `от ${min} руб/м²`],
 ];
 const schema = [{
   '@context': 'https://schema.org', '@type': 'Product', name: `Термопанель «${t.name}»`, description, url,
   image: site.url + photo.src, brand: { '@type': 'Brand', name: site.name },
-  offers: { '@type': 'AggregateOffer', priceCurrency: 'BYN', lowPrice: min, highPrice: Math.max(...prices) + COLOR_SURCHARGE, offerCount: prices.length, url },
+  offers: { '@type': 'AggregateOffer', priceCurrency: 'BYN', lowPrice: min, highPrice: Math.max(...prices), offerCount: prices.length, url },
 }];
 ---
 <Base title={`Термопанель «${t.name}» ${kind.text} — от ${min} руб/м²`} description={description} schema={schema}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }, { name: t.name, href: `/faktury/${t.id}/` }]}>
   <section class="wrap split page-head">
     <div class="texture-photos">
-      <Render name={t.colored && t.id !== 'dikij-kamen-bolshoj' ? `${t.id}-cvet` : t.id} alt={`Термопанель ${kind.text} «${t.name}» с утеплителем`} eager />
-      <figure><Image src={photo} alt={`Фото фактуры «${t.name}», без окраски`} width={720} /><figcaption>Фото: бетон без окраски</figcaption></figure>
-      {t.colored && <figure><Image src={textureImage(`${t.id}-cvet`)} alt={`Термопанель «${t.name}», окрашенная в массе`} width={720} /><figcaption>Фото: та же фактура, окрашенная в массе</figcaption></figure>}
+      <Render name={t.id} alt={`Термопанель ${kind.text} «${t.name}» с утеплителем`} eager />
+      <figure><Image src={photo} alt={`Фактура «${t.name}» крупным планом`} width={720} /><figcaption>{t.id === 'kamen-kremlevskij' ? 'Визуализация кладки по фото плитки' : 'Фактура крупным планом, фото обработано'}</figcaption></figure>
     </div>
     <div>
       <h1>Термопанель «{t.name}»</h1>

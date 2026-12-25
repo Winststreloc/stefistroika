@@ -1,8 +1,5 @@
 /** Цены, утеплители и фактуры. Каталог и калькулятор берут данные отсюда. */
 
-/** Доплата за окраску в массе, руб/м² */
-export const COLOR_SURCHARGE = 10;
-
 export const thicknesses = [30, 50, 100] as const;
 export type Thickness = (typeof thicknesses)[number];
 
@@ -50,8 +47,6 @@ export interface Texture {
   id: string;
   name: string;
   group: 'kirpich' | 'kamen';
-  /** Есть фото <id>-cvet */
-  colored: boolean;
   look: string;
   fits: string;
   pair: string;
@@ -59,60 +54,59 @@ export interface Texture {
   panelSize?: string;
   /** Пример: '22 кг/м² с пенопластом 50 мм' */
   weight?: string;
-  colors?: string[];
 }
 
 export const textures: readonly Texture[] = [
   {
-    id: 'dikij-kamen-bolshoj', name: 'Дикий камень большой', group: 'kamen', colored: true,
+    id: 'dikij-kamen-bolshoj', name: 'Дикий камень большой', group: 'kamen',
     look: 'Узкие и широкие блоки со сколотой поверхностью чередуются в разном порядке. Рельеф глубокий, на солнце даёт заметную тень.',
     fits: 'Цоколь, углы, входная группа. На всём фасаде смотрится насыщенно, поэтому часто хватает акцента.',
     pair: 'kladka-koroed',
   },
   {
-    id: 'kamen-leon', name: 'Камень леон', group: 'kamen', colored: false,
+    id: 'kamen-leon', name: 'Камень леон', group: 'kamen',
     look: 'Крупные плоские блоки с тонкими прожилками и неровными швами. Рисунок спокойный, рельеф невысокий.',
     fits: 'Большие стены: крупный блок не рябит и не дробит фасад.',
     pair: 'kamen-kolotyj',
   },
   {
-    id: 'vyvetrennyj-slanec', name: 'Выветренный сланец', group: 'kamen', colored: false,
+    id: 'vyvetrennyj-slanec', name: 'Выветренный сланец', group: 'kamen',
     look: 'Тонкие горизонтальные пластины плотно уложены друг на друга. Отдельных швов почти не видно.',
     fits: 'Цоколь, простенки, эркер. Горизонтальные линии зрительно вытягивают стену в ширину.',
     pair: 'filadelfiya',
   },
   {
-    id: 'kamen-novyj', name: 'Камень новый', group: 'kamen', colored: false,
-    look: 'Гладкие плиты разного размера с обколотыми краями и широким светлым швом.',
+    id: 'kamen-novyj', name: 'Камень новый', group: 'kamen',
+    look: 'Гладкие плиты разного размера с обколотыми краями и широким швом.',
     fits: 'Фасад целиком: плиты разного размера выглядят живо, а гладкая поверхность не перегружает.',
     pair: 'dikij-kamen-bolshoj',
   },
   {
-    id: 'kamen-kolotyj', name: 'Камень колотый', group: 'kamen', colored: false,
+    id: 'kamen-kolotyj', name: 'Камень колотый', group: 'kamen',
     look: 'Крупные прямоугольные блоки с грубой зернистой поверхностью и глубоким швом.',
     fits: 'Цоколь и нижний этаж: выглядит массивно и служит дому основанием.',
     pair: 'staraya-kladka',
   },
   {
-    id: 'filadelfiya', name: 'Филадельфия', group: 'kirpich', colored: false,
+    id: 'filadelfiya', name: 'Филадельфия', group: 'kirpich',
     look: 'Ровные ряды крупного кирпича с лёгким сколом на поверхности и чёткими швами.',
     fits: 'Фасад целиком, особенно простые прямые стены: ряды держат строгий порядок.',
     pair: 'vyvetrennyj-slanec',
   },
   {
-    id: 'staraya-kladka', name: 'Старая кладка', group: 'kirpich', colored: true,
+    id: 'staraya-kladka', name: 'Старая кладка', group: 'kirpich',
     look: 'Скруглённые кирпичи разной длины с широкими швами, как в старинной стене.',
     fits: 'Дом в деревенском или классическом стиле, дача, пристройка.',
     pair: 'kamen-kolotyj',
   },
   {
-    id: 'kladka-koroed', name: 'Кладка короед', group: 'kirpich', colored: true,
+    id: 'kladka-koroed', name: 'Кладка короед', group: 'kirpich',
     look: 'Аккуратный длинный кирпич с короткими бороздками, похожими на следы короеда.',
     fits: 'Фасад целиком: самый привычный вид кирпичного дома.',
     pair: 'dikij-kamen-bolshoj',
   },
   {
-    id: 'kamen-kremlevskij', name: 'Камень кремлёвский', group: 'kamen', colored: false,
+    id: 'kamen-kremlevskij', name: 'Камень кремлёвский', group: 'kamen',
     look: 'Одна гладкая прямоугольная плита без мелкого рисунка.',
     fits: 'Сдержанный фасад, где важны ровные плоскости и крупный шаг.',
     pair: 'kamen-novyj',

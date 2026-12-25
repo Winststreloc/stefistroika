@@ -10,7 +10,7 @@
 - Цены, утеплители, фактуры, условия доставки: `src/data/catalog.ts`
 - Телефон, адрес, часы работы, вопросы: `src/data/site.ts`
 - Страницы под поисковые запросы (под кирпич, с пенопластом и другие): `src/data/landings.ts`
-- Размер, вес и цвета панелей: `src/data/catalog.ts`, поля `panelSize`, `weight`, `colors` у каждой фактуры
+- Размер и вес панелей: `src/data/catalog.ts`, поля `panelSize`, `weight` у каждой фактуры
 - Страницы городов: `src/data/cities.ts`
 - Плитка и монтаж: `src/pages/plitka.astro`, `src/pages/montazh.astro`
 - Выполненные дома с городом и ценой: `src/data/projects.ts` (пример внутри), фото в `src/assets/raboty/`

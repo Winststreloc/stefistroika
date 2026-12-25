@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLOR_SURCHARGE, insulations, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
+import { insulations, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
 import { estimate, parseNumber, wallArea } from '../lib/calc';
 import LeadForm from './LeadForm';
 
@@ -12,16 +12,15 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
   const [insulation, setInsulation] = useState<InsulationId>(initialInsulation);
   const [thickness, setThickness] = useState<Thickness>(50);
   const [texture, setTexture] = useState(initialTexture);
-  const [colored, setColored] = useState(false);
 
   const area = mode === 'area' ? parseNumber(areaText) : wallArea({
     length: parseNumber(house.length), width: parseNumber(house.width),
     height: parseNumber(house.height), openings: parseNumber(house.openings),
   });
-  const result = estimate({ area, insulation, thickness, colored });
+  const result = estimate({ area, insulation, thickness });
   const name = insulations.find((i) => i.id === insulation)!.name;
   const details = area
-    ? `${rub.format(area)} м², ${name} ${thickness} мм, ${texture || 'фактура не выбрана'}, ${colored ? 'цветная' : 'без окраски'}, от ${rub.format(result.total)} руб`
+    ? `${rub.format(area)} м², ${name} ${thickness} мм, ${texture || 'фактура не выбрана'}, от ${rub.format(result.total)} руб`
     : undefined;
 
   return (
@@ -68,7 +67,6 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
             {textures.map((t) => <option key={t.id}>{t.name}</option>)}
           </select>
         </label>
-        <label className="check"><input type="checkbox" checked={colored} onChange={(e) => setColored(e.target.checked)} />Цветная панель, +{COLOR_SURCHARGE} руб/м²</label>
       </div>
       <div className="calc-result">
         <div aria-live="polite">
@@ -80,7 +78,7 @@ export default function Calculator({ initialInsulation = 'penoplast', initialTex
             </>
           ) : <p className="calc-label">Укажите размеры, и мы покажем цену.</p>}
         </div>
-        <p className="hint">Без монтажа и доставки. Точную цену назовём после замера.</p>
+        <p className="hint">Без покраски, монтажа и доставки. Точную цену назовём после замера.</p>
         <LeadForm details={details} button="Получить точный расчёт" />
       </div>
     </div>
