@@ -19,6 +19,7 @@ const items = await textureViews(page.textures);
 const prices = (item ? [item] : insulations).flatMap((i) => Object.values(i.prices));
 const url = `${site.url}/katalog/${page.slug}/`;
 const areas = [100, 200];
+const photoTag = ({ 'pod-kirpich': 'kirpich', 'pod-kamen': 'kamen', 'dlya-cokolya': 'cokol' } as const)[page.slug as 'pod-kirpich'];
 const rub = new Intl.NumberFormat('ru-RU');
 const schema = [
   {
@@ -67,7 +68,7 @@ const schema = [
     <h2>Вопросы</h2>
     <div class="faq">{page.faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
   </section>
-  <section class="wrap"><h2>Готовые дома</h2><Projects limit={4} /></section>
+  <section class="wrap"><h2>Примеры отделки</h2><Projects limit={4} tag={photoTag} /></section>
   <section class="wrap page-links">
     <h2>Другие термопанели</h2>
     <ul>{landings.filter((l) => l.slug !== page.slug).map((l) => <li><a href={`/katalog/${l.slug}/`}>{l.h1}</a></li>)}</ul>

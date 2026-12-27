@@ -15,9 +15,8 @@
 - Плитка и монтаж: `src/pages/plitka.astro`, `src/pages/montazh.astro`
 - Выполненные дома с городом и ценой: `src/data/projects.ts` (пример внутри), фото в `src/assets/raboty/`
 - Тексты для карточек Google и Яндекса: `docs/business-profile.md`
-- Фото готовых домов: положить `.jpg` в `src/assets/projects/`
+- «Примеры отделки»: `.jpg` в `src/assets/projects/`, порядок и описания в `src/components/Projects.astro`. Первое фото крупное, от 1200 px. Фото с чужими водяными знаками не ставить
 - Большая картинка на главной: `src/assets/site/hero.jpg`, горизонтальная, от 2000 px. Верхний край переходит в фон, его цвета слева направо — `--sky` в `src/styles/home.css`
-- Крупное фото в «Готовых домах» на главной: `lead` в `src/pages/index.astro`
 
 ## Публикация
 
