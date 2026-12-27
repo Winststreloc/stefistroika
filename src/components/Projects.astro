@@ -7,10 +7,12 @@ interface Props {
   limit?: number;
   /** Первое фото крупно */
   lead?: boolean;
+  /** Бесконечная горизонтальная лента */
+  strip?: boolean;
   /** Только дома с такой отделкой */
   tag?: Tag;
 }
-const { limit, lead = false, tag } = Astro.props;
+const { limit, lead = false, strip = false, tag } = Astro.props;
 /** Порядок показа: имя файла без .jpg, описание для поиска по картинкам и скринридеров, отделка */
 const houses: [name: string, alt: string, tags: Tag[]][] = [
   ['dom-korichnevye-bloki', 'Дом с песочным фасадом под крупный камень и коричневыми углами', ['kamen']],
@@ -31,12 +33,14 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/
 const files = houses.filter(([, , tags]) => !tag || tags.includes(tag)).slice(0, limit);
 const photos = await Promise.all(files.map(async ([name, alt], i) => {
   const src = images[`../assets/projects/${name}.jpg`].default;
-  const width = lead && i === 0 ? 1200 : 480;
+  // В ленте фото целиком, одной высоты; в сетке обрезаны до 4:3
+  const height = strip ? Math.min(720, src.height) : lead && i === 0 ? 900 : 360;
+  const width = Math.round(strip ? height * src.width / src.height : height * 4 / 3);
   return {
-    thumb: (await getImage({ src, width, height: width * 3 / 4, fit: 'cover', format: 'webp' })).src,
+    thumb: (await getImage({ src, width, height, fit: 'cover', format: 'webp' })).src,
     full: (await getImage({ src, format: 'webp' })).src,
     width: src.width, height: src.height, alt,
   };
 }));
 ---
-<Gallery client:visible photos={photos} lead={lead} />
+<Gallery client:visible photos={photos} lead={lead} strip={strip} />

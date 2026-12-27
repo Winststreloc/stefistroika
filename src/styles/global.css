@@ -149,6 +149,14 @@ input[aria-invalid='true'] { border: 2px solid var(--red); }
 .gallery-lead button:first-child img { height: 100%; }
 .gallery button { padding: 0; border: 0; background: none; cursor: zoom-in; }
 .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+/* Лента: две копии фото подряд, двигает её Gallery.tsx. Листается и пальцем */
+.gallery-strip { position: relative; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.gallery-strip::-webkit-scrollbar { display: none; }
+.gallery-strip button { flex: none; padding: 0; border: 0; background: var(--concrete); cursor: zoom-in; }
+.gallery-strip button:focus-visible { outline-offset: -3px; }
+.gallery-strip img { width: auto; max-width: none; height: clamp(250px, 29vw, 440px); }
+.strip-toggle { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 10px auto 0; padding: 8px 16px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .95rem; font-weight: 500; cursor: pointer; }
+.strip-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lightbox { border: 0; padding: 0; background: var(--ink); color: #fff; max-width: min(1000px, 94vw); }
 .lightbox::backdrop { background: rgb(20 8 15 / .85); }
 .lightbox img { max-height: 78vh; width: auto; margin-inline: auto; }
