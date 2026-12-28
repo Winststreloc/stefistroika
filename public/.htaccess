@@ -15,7 +15,6 @@ RewriteRule ^sample-page/?$ https://stefistroika.by/ [R=301,L]
 
 # Папки без своей страницы
 RewriteRule ^faktury/?$ https://stefistroika.by/katalog/ [R=301,L]
-RewriteRule ^termopaneli/?$ https://stefistroika.by/oplata-i-dostavka/ [R=301,L]
 
 # /katalog → /katalog/ сразу на https
 RewriteCond %{REQUEST_FILENAME} -d

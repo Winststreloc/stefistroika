@@ -38,6 +38,10 @@ const faq = [
   </section>
   <section class="wrap split"><h2>Как проходит монтаж</h2><ol class="steps" style="margin:0;padding:0;list-style:none">{steps.map(([t, d]) => <li><strong>{t}</strong><br />{d}</li>)}</ol></section>
   <section class="tint"><div class="wrap split"><h2>От чего зависит цена</h2><dl class="services">{affects.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
+  <section class="wrap split">
+    <h2>Что подготовить для расчёта монтажа</h2>
+    <div><p>Пришлите размеры стен и проёмов, фото основания, адрес и желаемую фактуру. Уточните, нужна ли отделка цоколя, откосов, углов и покраска.</p><p>При согласовании сметы уточните объём подготовки стен, крепёж, обработку стыков и доставку. <a href="/poleznoe/stoimost-utepleniya/">Примеры стоимости материала и расчёт общего бюджета</a>.</p></div>
+  </section>
   <section class="wrap split"><h2>Вопросы</h2><div class="faq">{faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
   <section class="wrap page-links"><h2>Что ещё посмотреть</h2><ul><li><a href="/katalog/">Каталог и цены</a></li><li><a href="/katalog/dlya-cokolya/">Панели для цоколя</a></li><li><a href="/#raschet">Калькулятор</a></li></ul></section>
 </Base>

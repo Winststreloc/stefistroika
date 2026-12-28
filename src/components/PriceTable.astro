@@ -1,12 +1,15 @@
 ---
 import { colorExtra, insulations, thicknesses } from '../data/catalog';
+import { variantPath } from '../lib/seo';
+interface Props { textureId?: string }
+const { textureId } = Astro.props;
 ---
 <div class="table-scroll">
   <table class="prices">
     <caption>Цена за м², руб. Фактура на цену не влияет. Панели серые, под покраску. Цветные: плюс {colorExtra} руб/м².</caption>
     <thead><tr><th scope="col">Утеплитель</th>{thicknesses.map((t) => <th scope="col">{t} мм</th>)}</tr></thead>
     <tbody>
-      {insulations.map((i) => <tr><th scope="row">{i.name}</th>{thicknesses.map((t) => <td>от {i.prices[t]}</td>)}</tr>)}
+      {insulations.map((i) => <tr><th scope="row">{i.name}</th>{thicknesses.map((t) => <td>{textureId ? <a href={variantPath(textureId, i.id, t) + '#raschet'} aria-label={`Рассчитать: ${i.name}, ${t} мм, от ${i.prices[t]} руб/м²`}>от {i.prices[t]}</a> : `от ${i.prices[t]}`}</td>)}</tr>)}
     </tbody>
   </table>
 </div>

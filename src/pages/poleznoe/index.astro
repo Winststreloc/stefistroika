@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../data/guides';
+import { collectionSchema } from '../../lib/seo';
+---
+<Base title="Термопанели: выбор, расчёт и отделка фасада"
+  description="Практические материалы производителя фасадных термопанелей: выбор утеплителя, расчёт количества, бюджет и условия монтажа."
+  crumbs={[{ name: 'Полезные материалы', href: '/poleznoe/' }]}
+  schema={[collectionSchema('/poleznoe/', 'Полезные материалы о термопанелях', guides.map((guide) => ({ name: guide.title, href: `/poleznoe/${guide.slug}/` })))]}>
+  <section class="wrap page-head">
+    <h1>Как выбрать термопанели для дома</h1>
+    <p class="lead">Разбираем вопросы, которые возникают перед утеплением и отделкой фасада. Здесь собраны расчёты и характеристики продукции из нашего каталога.</p>
+    <div class="cards">{guides.map((guide) => <article><h2 class="city-card-title"><a href={`/poleznoe/${guide.slug}/`}>{guide.title}</a></h2><p>{guide.description}</p></article>)}</div>
+  </section>
+  <section class="wrap page-links"><h2>Когда готовы выбрать панели</h2><ul><li><a href="/katalog/">Каталог термопанелей</a></li><li><a href="/raboty/">Фото фасадов</a></li><li><a href="/termopaneli/">Доставка по Беларуси</a></li></ul></section>
+</Base>

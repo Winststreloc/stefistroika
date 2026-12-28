@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
-export interface Photo { thumb: string; full: string; width: number; height: number; alt: string }
+export interface Photo {
+  thumb: string;
+  srcSet: string;
+  sizes: string;
+  full: string;
+  width: number;
+  height: number;
+  alt: string;
+  links?: { href: string; label: string }[];
+}
 
 /** Пикселей в секунду */
 const SPEED = 40;
@@ -53,11 +62,12 @@ function useLoop(on: boolean) {
   return { strip, playing, toggle: () => setPlaying((p) => !p) };
 }
 
-export default function Gallery({ photos, lead = false, strip = false }: {
+export default function Gallery({ photos, lead = false, strip = false, captions = false }: {
   photos: Photo[];
   lead?: boolean;
   /** Бесконечная лента вместо сетки */
   strip?: boolean;
+  captions?: boolean;
 }) {
   const loop = useLoop(strip);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -75,10 +85,23 @@ export default function Gallery({ photos, lead = false, strip = false }: {
       <div ref={loop.strip} className={strip ? 'gallery-strip' : lead ? 'gallery gallery-lead' : 'gallery'}>
         {(strip ? [...photos, ...photos] : photos).map((p, n) => {
           const copy = n >= photos.length;
-          return (
+          const thumbnail = <img src={p.thumb} srcSet={p.srcSet} sizes={p.sizes} width={strip ? p.width : 480} height={strip ? p.height : 360} alt={copy ? '' : p.alt} loading="lazy" />;
+          return captions && !strip ? (
+            <figure className="gallery-caption" key={n}>
+              <a className="gallery-photo-link" href={p.full} aria-label={`Открыть фото: ${p.alt}`} onClick={(event) => {
+                if (!dialog.current || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                setIndex(n);
+                dialog.current.showModal();
+              }}>{thumbnail}</a>
+              <figcaption>{p.alt}
+                {p.links && p.links.length > 0 && <span className="gallery-caption-links">{p.links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</span>}
+              </figcaption>
+            </figure>
+          ) : (
             <button key={n} type="button" aria-label={`Открыть фото: ${p.alt}`} aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}
               onClick={() => { setIndex(n % photos.length); dialog.current?.showModal(); }}>
-              <img src={p.thumb} width={strip ? p.width : 480} height={strip ? p.height : 360} alt={copy ? '' : p.alt} loading="lazy" />
+              {thumbnail}
             </button>
           );
         })}

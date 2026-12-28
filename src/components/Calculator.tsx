@@ -1,22 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { colorExtra, insulations, price, textures, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
-import { estimate, parseNumber, wallArea } from '../lib/calc';
+import { estimate, parseNumber, variantSelection, wallArea } from '../lib/calc';
 import LeadForm from './LeadForm';
 import PanelSection from './PanelSection';
 
 const rub = new Intl.NumberFormat('ru-RU');
 
-export default function Calculator({ initialInsulation = 'penoplast', initialTexture = '' }: {
+export default function Calculator({ initialInsulation = 'penoplast', initialTexture = '', initialThickness = 50, initialArea = 120, selectFromUrl = false }: {
   initialInsulation?: InsulationId;
   initialTexture?: string;
+  initialThickness?: Thickness;
+  initialArea?: number;
+  selectFromUrl?: boolean;
 }) {
   const [mode, setMode] = useState<'area' | 'house'>('area');
-  const [areaText, setAreaText] = useState('120');
+  const [areaText, setAreaText] = useState(String(initialArea));
   const [house, setHouse] = useState({ length: '10', width: '8', height: '3', openings: '15' });
   const [insulation, setInsulation] = useState<InsulationId>(initialInsulation);
-  const [thickness, setThickness] = useState<Thickness>(50);
+  const [thickness, setThickness] = useState<Thickness>(initialThickness);
   const [colored, setColored] = useState(false);
   const [texture, setTexture] = useState(initialTexture);
+
+  useEffect(() => {
+    if (!selectFromUrl) return;
+    const selected = variantSelection(location.search);
+    if (selected.insulation) setInsulation(selected.insulation);
+    if (selected.thickness) setThickness(selected.thickness);
+  }, [selectFromUrl]);
 
   const area = mode === 'area' ? parseNumber(areaText) : wallArea({
     length: parseNumber(house.length), width: parseNumber(house.width),

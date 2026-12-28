@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import Calculator from '../../components/Calculator';
 import Render from '../../components/Render.astro';
 import PriceTable from '../../components/PriceTable.astro';
@@ -6,9 +7,9 @@ import Projects from '../../components/Projects.astro';
 import TexturePicker from '../../components/TexturePicker';
 import { colorExtra, insulations, thicknesses } from '../../data/catalog';
 import { landings, type Landing } from '../../data/landings';
-import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
-import { textureViews } from '../../lib/textures';
+import { renderImage, textureViews } from '../../lib/textures';
+import { collectionSchema } from '../../lib/seo';
 
 export function getStaticPaths() {
   return landings.map((page) => ({ params: { slug: page.slug }, props: { page } }));
@@ -16,20 +17,14 @@ export function getStaticPaths() {
 const { page } = Astro.props as { page: Landing };
 const item = insulations.find((i) => i.id === page.insulation);
 const items = await textureViews(page.textures);
-const prices = (item ? [item] : insulations).flatMap((i) => Object.values(i.prices));
-const url = `${site.url}/katalog/${page.slug}/`;
+const share = await getImage({ src: renderImage(page.image), width: 900, format: 'webp' });
 const areas = [100, 200];
 const photoTag = ({ 'pod-kirpich': 'kirpich', 'pod-kamen': 'kamen', 'dlya-cokolya': 'cokol' } as const)[page.slug as 'pod-kirpich'];
 const rub = new Intl.NumberFormat('ru-RU');
-const schema = [
-  {
-    '@context': 'https://schema.org', '@type': 'Product', name: page.h1, description: page.description, url,
-    image: `${site.url}${items[0].full}`, brand: { '@type': 'Brand', name: site.name },
-    offers: { '@type': 'AggregateOffer', priceCurrency: 'BYN', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, url },
-  },
-];
+const entries = items.map((texture) => ({ name: texture.name, href: `/faktury/${texture.id}/` }));
+const schema = [collectionSchema(`/katalog/${page.slug}/`, page.h1, entries)];
 ---
-<Base title={page.title} description={page.description} schema={schema}
+<Base title={page.title} description={page.description} schema={schema} socialImage={{ src: share.src, alt: page.h1 }}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }, { name: page.name, href: `/katalog/${page.slug}/` }]}>
   <section class="wrap page-head">
     <div class="split middle">
@@ -43,7 +38,7 @@ const schema = [
     <dl class="cards points">{page.points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
   </section>
 
-  {!item && <section class="tint"><div class="wrap"><h2>Фактуры</h2><TexturePicker client:visible items={items} /></div></section>}
+  {!item && <section class="tint"><div class="wrap"><h2>Фактуры</h2><TexturePicker client:visible items={items} /><p class="link-row after">{entries.map((entry) => <a href={entry.href}>{entry.name}</a>)}</p></div></section>}
 
   <section class="wrap">
     <h2>Цены</h2>
@@ -62,15 +57,16 @@ const schema = [
     <div class="wrap"><h2>Рассчитайте свой дом</h2><Calculator client:visible initialInsulation={page.insulation} /></div>
   </section>
 
-  {item && <section class="wrap"><h2>Фактуры на выбор</h2><TexturePicker client:visible items={items} /></section>}
+  {item && <section class="wrap"><h2>Фактуры на выбор</h2><TexturePicker client:visible items={items} /><p class="link-row after">{entries.map((entry) => <a href={entry.href}>{entry.name}</a>)}</p></section>}
 
   <section class="wrap split">
     <h2>Вопросы</h2>
     <div class="faq">{page.faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
   </section>
-  <section class="wrap"><h2>Примеры отделки</h2><Projects limit={4} tag={photoTag} /></section>
+  <section class="wrap"><h2>Примеры наших работ</h2><Projects limit={4} tag={photoTag} /><p class="after"><a href="/raboty/">Посмотреть портфолио выполненных работ</a></p></section>
   <section class="wrap page-links">
     <h2>Другие термопанели</h2>
     <ul>{landings.filter((l) => l.slug !== page.slug).map((l) => <li><a href={`/katalog/${l.slug}/`}>{l.h1}</a></li>)}</ul>
+    <p class="link-row after"><a href="/poleznoe/vybor-uteplitelya/">Как выбрать утеплитель и толщину</a><a href="/poleznoe/stoimost-utepleniya/">Сколько стоит утеплить дом</a><a href="/termopaneli/">Доставка по Беларуси</a></p>
   </section>
 </Base>

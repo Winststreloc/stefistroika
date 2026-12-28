@@ -3,7 +3,10 @@ import { site } from '../data/site';
 import { isPhone } from '../lib/calc';
 
 declare global {
-  interface Window { gtag?: (...args: unknown[]) => void }
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+    ym?: (id: number, method: 'reachGoal', goal: string) => void;
+  }
 }
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -35,10 +38,16 @@ export default function LeadForm({ details, withMessage = false, button = 'Жд�
         body: JSON.stringify({ ...data, details, page: location.pathname }),
       });
       if (!res.ok || !(await res.json()).ok) throw new Error(`lead ${res.status}`);
-      setStatus('sent');
-      window.gtag?.('event', 'generate_lead');
     } catch {
       setStatus('error');
+      return;
+    }
+    setStatus('sent');
+    try {
+      window.gtag?.('event', 'generate_lead');
+      if (site.yandexMetrikaId) window.ym?.(site.yandexMetrikaId, 'reachGoal', 'generate_lead');
+    } catch {
+      // Ошибка счётчика не влияет на уже принятую сервером заявку.
     }
   }
 

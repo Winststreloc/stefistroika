@@ -1,8 +1,9 @@
 ---
-import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Gallery from './Gallery';
-type Tag = 'kirpich' | 'kamen' | 'cokol';
+import { portfolio, type PortfolioTag } from '../data/portfolio';
+import { fullPortfolioImage, portfolioImage } from '../lib/portfolio';
+import { site } from '../data/site';
 interface Props {
   limit?: number;
   /** Первое фото крупно */
@@ -10,37 +11,57 @@ interface Props {
   /** Бесконечная горизонтальная лента */
   strip?: boolean;
   /** Только дома с такой отделкой */
-  tag?: Tag;
+  tag?: PortfolioTag;
+  /** Видимые подписи и ссылки на подходящие разделы каталога */
+  captions?: boolean;
 }
-const { limit, lead = false, strip = false, tag } = Astro.props;
-/** Порядок показа: имя файла без .jpg, описание для поиска по картинкам и скринридеров, отделка */
-const houses: [name: string, alt: string, tags: Tag[]][] = [
-  ['dom-korichnevye-bloki', 'Дом с песочным фасадом под крупный камень и коричневыми углами', ['kamen']],
-  ['svetlyj-dom-seryj-cokol', 'Светлый фасад под гладкий камень, тёмно-серый цоколь', ['kamen', 'cokol']],
-  ['zheltyj-kirpich-seryj-cokol', 'Дом под жёлтый кирпич с коричневыми углами и серым цоколем', ['kirpich', 'cokol']],
-  ['sinij-kolotyj-kamen', 'Серо-синий фасад под колотый камень с белыми окнами', ['kamen']],
-  ['temnyj-kirpich-svetlyj-kamen', 'Дом под тёмный кирпич, низ под светлый камень', ['kirpich', 'cokol']],
-  ['svetlyj-kirpich-korichnevye-ugly', 'Двухэтажный дом под светлый кирпич с коричневыми углами', ['kirpich']],
-  ['bezhevye-bloki-korichnevyj-cokol', 'Бежевый фасад под крупный камень, коричневый цоколь', ['kamen', 'cokol']],
-  ['bordovyj-kamen', 'Бордовый фасад под камень', ['kamen']],
-  ['ryzhij-i-temnyj-kirpich', 'Фасад под рыжий кирпич с тёмными вставками у окон', ['kirpich']],
-  ['bezhevyj-dom-temnye-poyasa', 'Бежевый дом с тёмно-коричневыми углами и поясами', []],
-  ['kremovye-bloki-bordovyj-cokol', 'Кремовый фасад под камень, бордовый цоколь', ['kamen', 'cokol']],
-  ['svetlyj-kirpich-korichnevyj-kamen', 'Дом: верх под светлый кирпич, низ под коричневый камень', ['kirpich', 'kamen', 'cokol']],
-  ['svetlyj-dom-terrakotovye-ugly', 'Светлый дом с терракотовыми углами и цоколем под кирпич', ['kirpich', 'cokol']],
-];
-const images = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.jpg', { eager: true });
-const files = houses.filter(([, , tags]) => !tag || tags.includes(tag)).slice(0, limit);
-const photos = await Promise.all(files.map(async ([name, alt], i) => {
-  const src = images[`../assets/projects/${name}.jpg`].default;
+const { limit, lead = false, strip = false, tag, captions = false } = Astro.props;
+const catalogLinks = {
+  kirpich: { label: 'Панели под кирпич', href: '/katalog/pod-kirpich/' },
+  kamen: { label: 'Панели под камень', href: '/katalog/pod-kamen/' },
+  cokol: { label: 'Панели для цоколя', href: '/katalog/dlya-cokolya/' },
+};
+const files = portfolio.filter(([, , tags]) => !tag || tags.includes(tag)).slice(0, limit);
+const photos = await Promise.all(files.map(async ([name, alt, tags], i) => {
+  const src = portfolioImage(name);
   // В ленте фото целиком, одной высоты; в сетке обрезаны до 4:3
-  const height = strip ? Math.min(720, src.height) : lead && i === 0 ? 900 : 360;
-  const width = Math.round(strip ? height * src.width / src.height : height * 4 / 3);
+  const large = lead && i === 0;
+  const ratio = strip ? src.width / src.height : 4 / 3;
+  const heights = strip ? [300, 480, 720].map((h) => Math.min(src.height, h)) : large ? [360, 600, 900] : [240, 360];
+  const previews = await Promise.all([...new Set(heights)].map(async (height) => {
+    const width = Math.round(height * ratio);
+    const image = await getImage({ src, width, height, fit: 'cover', format: 'webp' });
+    return { src: image.src, width };
+  }));
+  const sizes = strip
+    ? `(max-width: 862px) ${Math.round(250 * ratio)}px, (max-width: 1518px) ${(29 * ratio).toFixed(2)}vw, ${Math.round(440 * ratio)}px`
+    : large ? '(max-width: 860px) calc(100vw - 40px), (max-width: 1240px) 50vw, 600px'
+      : '(max-width: 860px) 50vw, (max-width: 1240px) 25vw, 300px';
   return {
-    thumb: (await getImage({ src, width, height, fit: 'cover', format: 'webp' })).src,
-    full: (await getImage({ src, format: 'webp' })).src,
+    thumb: previews.at(-1)!.src,
+    srcSet: previews.map((preview) => `${preview.src} ${preview.width}w`).join(', '),
+    sizes,
+    full: (await fullPortfolioImage(name)).src,
     width: src.width, height: src.height, alt,
+    ...(captions && { links: tags.map((tag) => catalogLinks[tag]) }),
   };
 }));
+const gallerySchema = captions ? {
+  '@context': 'https://schema.org',
+  '@type': 'ImageGallery',
+  '@id': site.url + '/raboty/#gallery',
+  url: site.url + '/raboty/',
+  name: 'Фотографии наших выполненных работ',
+  about: { '@id': site.url + '/#business' },
+  associatedMedia: photos.map((photo) => ({
+    '@type': 'ImageObject',
+    name: photo.alt,
+    caption: photo.alt,
+    contentUrl: new URL(photo.full, site.url).href,
+    thumbnailUrl: new URL(photo.thumb, site.url).href,
+    encodingFormat: 'image/webp',
+  })),
+} : null;
 ---
-<Gallery client:visible photos={photos} lead={lead} strip={strip} />
+<Gallery client:visible photos={photos} lead={lead} strip={strip} captions={captions} />
+{gallerySchema && <script type="application/ld+json" is:inline set:html={JSON.stringify(gallerySchema)} />}

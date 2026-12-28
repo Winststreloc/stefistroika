@@ -7,10 +7,14 @@ export const site = {
   email: 'stefigrup@mail.ru',
   address: 'Витебская обл., д. Старый Лепель, ул. Радужная, 15',
   hours: 'Пн–Сб: 08:00–22:00',
-  mapUrl: 'https://yandex.by/maps/-/CHCoU-kT',
+  mapUrl: 'https://yandex.by/maps/org/odezhda_doma/177038572933/',
   instagram: 'https://www.instagram.com/stefigrup/',
   tiktok: 'https://www.tiktok.com/@stefigrup',
   googleAdsId: 'AW-17150342009',
+  /** Идентификатор потока GA4 (G-...), после настройки аналитики. */
+  googleAnalyticsId: '',
+  /** Номер счётчика Яндекс Метрики, после регистрации и настройки целей. */
+  yandexMetrikaId: null as number | null,
   /** Коды подтверждения из Google Search Console и Яндекс Вебмастера (только значение content) */
   googleVerification: '',
   yandexVerification: '',

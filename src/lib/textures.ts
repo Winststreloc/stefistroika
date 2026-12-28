@@ -10,9 +10,14 @@ const renders = import.meta.glob<{ default: ImageMetadata }>('../assets/render/*
 export function textureImage(id: string): ImageMetadata {
   return photos[`../assets/textures/${id}.jpg`].default;
 }
+export function renderImage(id: string): ImageMetadata {
+  const file = renders[`../assets/render/${id}.jpg`];
+  if (!file) throw new Error(`Нет картинки src/assets/render/${id}.jpg`);
+  return file.default;
+}
 /** Панель целиком, 4:3 */
 const url = async (id: string, width: number) =>
-  (await getImage({ src: renders[`../assets/render/${id}.jpg`].default, width, height: width * 3 / 4, format: 'webp' })).src;
+  (await getImage({ src: renderImage(id), width, height: width * 3 / 4, format: 'webp' })).src;
 
 /** Картинки панелей для TexturePicker. Без ids — все. */
 export function textureViews(ids?: string[]): Promise<TextureView[]> {

@@ -1,0 +1,30 @@
+---
+import Base from './Base.astro';
+import { guides } from '../data/guides';
+import { site } from '../data/site';
+interface Props { slug: string }
+const { slug } = Astro.props;
+const guide = guides.find((entry) => entry.slug === slug);
+if (!guide) throw new Error(`Неизвестный материал: ${slug}`);
+const path = `/poleznoe/${slug}/`;
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'Article',
+  headline: guide.title, description: guide.description,
+  mainEntityOfPage: site.url + path, inLanguage: 'ru',
+  author: { '@id': site.url + '/#business' },
+  publisher: { '@id': site.url + '/#business' },
+}];
+---
+<Base title={guide.title} description={guide.description} schema={schema} ogType="article"
+  crumbs={[{ name: 'Полезные материалы', href: '/poleznoe/' }, { name: guide.title, href: path }]}>
+  <article class="wrap prose">
+    <h1>{guide.title}</h1>
+    <p class="lead">{guide.description}</p>
+    <slot />
+  </article>
+  <slot name="extra" />
+  <section class="wrap page-links">
+    <h2>Другие материалы</h2>
+    <ul>{guides.filter((entry) => entry.slug !== slug).map((entry) => <li><a href={`/poleznoe/${entry.slug}/`}>{entry.title}</a></li>)}<li><a href="/katalog/">Каталог и цены</a></li></ul>
+  </section>
+</Base>

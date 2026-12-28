@@ -6,17 +6,20 @@ import TexturePicker from '../components/TexturePicker';
 import { colorExtra, insulations, price, textures, thicknesses } from '../data/catalog';
 import Base from '../layouts/Base.astro';
 import { textureViews } from '../lib/textures';
+import { collectionSchema } from '../lib/seo';
 
 const items = await textureViews();
+const schema = [collectionSchema('/katalog/', 'Каталог фасадных термопанелей', textures.map((t) => ({ name: t.name, href: `/faktury/${t.id}/` })))];
 ---
 <Base
-  title={`Фасадные термопанели с утеплителем — цены от ${price('penoplast')} руб/м², каталог`}
+  title={`Каталог термопанелей — цены от ${price('penoplast')} руб/м²`}
+  schema={schema}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }]}
   description={`Цены на фасадные термопанели: пенопласт от ${price('penoplast')}, пеноплекс от ${price('penopleks')}, каменная вата от ${price('kamennaya-vata')} руб/м². 9 фактур под кирпич и камень, панели под покраску или цветные, доставка по Беларуси.`}
 >
   <section class="wrap split middle page-head">
     <div>
-      <h1>Каталог термопанелей</h1>
+      <h1>Каталог фасадных термопанелей и цены</h1>
       <p class="lead">Декоративный слой под кирпич или камень и утеплитель в одной панели. Выберите фактуру, утеплитель и толщину.</p>
       <div class="actions"><a class="btn" href="/#raschet">Рассчитать цену</a></div>
     </div>
@@ -48,5 +51,9 @@ const items = await textureViews();
     </div>
   </section>
 
-  <section class="wrap"><h2>Примеры отделки</h2><Projects lead /></section>
+  <section class="wrap"><h2>Фото выполненных работ</h2><Projects lead /><p class="after"><a href="/raboty/">Все фото наших работ</a></p></section>
+  <section class="wrap page-links">
+    <h2>Подбор и заказ панелей</h2>
+    <ul><li><a href="/poleznoe/vybor-uteplitelya/">Какой утеплитель выбрать</a></li><li><a href="/poleznoe/raschet-termopaneley/">Расчёт площади фасада и количества панелей</a></li><li><a href="/montazh/">Монтаж термопанелей</a></li><li><a href="/termopaneli/">Доставка по городам Беларуси</a></li><li><a href="/plitka/">Фасадная плитка без утеплителя</a></li></ul>
+  </section>
 </Base>

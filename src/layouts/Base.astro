@@ -6,7 +6,6 @@ import LeadForm from '../components/LeadForm';
 import Logo from '../components/Logo.astro';
 import { cities } from '../data/cities';
 import { landings } from '../data/landings';
-import { projects } from '../data/projects';
 import { nav, site } from '../data/site';
 
 interface Props {
@@ -18,56 +17,94 @@ interface Props {
   /** Хлебные крошки без главной */
   crumbs?: { name: string; href: string }[];
   schema?: object[];
+  socialImage?: { src: string; alt: string; width?: number; height?: number };
+  ogType?: 'website' | 'article';
 }
-const { title, description, contactBlock = true, noindex = false, bodyClass, crumbs = [], schema = [] } = Astro.props;
+const { title, description, contactBlock = true, noindex = false, bodyClass, crumbs = [], schema = [], ogType = 'website',
+  socialImage = { src: '/og.jpg', alt: site.name, width: 1200, height: 630 },
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
+const home = canonical === site.url + '/';
+const socialUrl = new URL(socialImage.src, site.url).href;
+const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const business = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
+  '@id': site.url + '/#business',
   name: site.name,
   url: site.url,
   image: `${site.url}/og.jpg`,
-  telephone: site.phone,
+  telephone: site.phoneHref.replace('tel:', ''),
   email: site.email,
   address: { '@type': 'PostalAddress', streetAddress: 'ул. Радужная, 15', addressLocality: 'д. Старый Лепель', addressRegion: 'Витебская обл.', postalCode: '211185', addressCountry: 'BY' },
   openingHours: 'Mo-Sa 08:00-22:00',
-  sameAs: [site.instagram, site.tiktok],
+  areaServed: { '@type': 'Country', name: 'Беларусь' },
+  hasMap: site.mapUrl,
+  geo: { '@type': 'GeoCoordinates', latitude: 54.934691, longitude: 28.687744 },
+  sameAs: [site.instagram, site.tiktok, site.mapUrl],
+};
+const website = {
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': site.url + '/#website',
+  url: site.url + '/', name: site.name, alternateName: 'Stefistroika.by', inLanguage: 'ru',
+  publisher: { '@id': business['@id'] },
 };
 const breadcrumbs = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [{ name: 'Главная', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: site.url + c.href })),
 };
-const jsonLd = [business, ...(crumbs.length ? [breadcrumbs] : []), ...schema];
+const jsonLd = noindex ? [] : [business, ...(home ? [website] : []), ...(crumbs.length ? [breadcrumbs] : []), ...schema];
 ---
 <!doctype html>
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="ru_RU" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${site.url}/og.jpg`} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content={socialUrl} />
+    <meta property="og:image:alt" content={socialImage.alt} />
+    {socialImage.width && <meta property="og:image:width" content={String(socialImage.width)} />}
+    {socialImage.height && <meta property="og:image:height" content={String(socialImage.height)} />}
     <meta property="og:site_name" content={site.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialUrl} />
+    <meta name="twitter:image:alt" content={socialImage.alt} />
     {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
     {site.yandexVerification && <meta name="yandex-verification" content={site.yandexVerification} />}
     {jsonLd.map((data) => <script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />)}
     {/* Google Ads загружается только на боевом домене */}
-    <script is:inline define:vars={{ adsId: site.googleAdsId, host: new URL(site.url).host }}>
+    <script is:inline define:vars={{ adsId: site.googleAdsId, analyticsId: site.googleAnalyticsId, metrikaId: site.yandexMetrikaId, host: new URL(site.url).host }}>
       if (location.hostname === host) {
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { dataLayer.push(arguments); };
         gtag('js', new Date());
         gtag('config', adsId);
+        if (analyticsId) gtag('config', analyticsId);
+        if (metrikaId) {
+          window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+          window.ym.l = Date.now();
+          const metrika = document.createElement('script');
+          metrika.async = true;
+          metrika.src = 'https://mc.yandex.ru/metrika/tag.js';
+          document.head.append(metrika);
+          ym(metrikaId, 'init', { clickmap: false, trackLinks: false, webvisor: false, accurateTrackBounce: true });
+        }
+        document.addEventListener('click', (event) => {
+          if (event.target instanceof Element && event.target.closest('a[href^="tel:"]')) {
+            gtag('event', 'click_to_call');
+            if (metrikaId) ym(metrikaId, 'reachGoal', 'click_to_call');
+          }
+        });
         const s = document.createElement('script');
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + adsId;
@@ -124,7 +161,9 @@ const jsonLd = [business, ...(crumbs.length ? [breadcrumbs] : []), ...schema];
           <ul>
             <li><a href="/plitka/">Фасадная плитка</a></li>
             <li><a href="/montazh/">Монтаж термопанелей</a></li>
-            {projects.length > 0 && <li><a href="/raboty/">Наши работы</a></li>}
+            <li><a href="/raboty/">Наши работы</a></li>
+            <li><a href="/poleznoe/">Выбор и расчёт термопанелей</a></li>
+            <li><a href="/termopaneli/">Доставка по городам</a></li>
             {cities.map((c) => <li><a href={`/termopaneli/${c.slug}/`}>{c.name}</a></li>)}
           </ul>
         </div>

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { cities } from '../../data/cities';
+import { deliveryTiers, price } from '../../data/catalog';
+import { collectionSchema } from '../../lib/seo';
+const entries = cities.map((city) => ({ name: city.name, href: `/termopaneli/${city.slug}/` }));
+---
+<Base title="Фасадные термопанели с доставкой по Беларуси"
+  description={`Термопанели от производителя в Старом Лепеле от ${price('penoplast')} руб/м². Условия доставки в города Беларуси, самовывоз и расчёт заказа.`}
+  crumbs={[{ name: 'Доставка по городам', href: '/termopaneli/' }]}
+  schema={[collectionSchema('/termopaneli/', 'Доставка термопанелей по городам', entries)]}>
+  <section class="wrap page-head">
+    <h1>Фасадные термопанели с доставкой по Беларуси</h1>
+    <p class="lead">Производим панели в деревне Старый Лепель и отправляем заказы по стране. Выберите город, чтобы посмотреть условия получения панелей и пример стоимости фасада.</p>
+    <div class="cards">{cities.map((city) => <article><h2 class="city-card-title"><a href={`/termopaneli/${city.slug}/`}>Термопанели {city.inCity}</a></h2><p>{city.lead}</p></article>)}</div>
+  </section>
+  <section class="wrap split">
+    <h2>Кто оплачивает доставку</h2>
+    <div><ul class="price-list">{deliveryTiers.map((tier) => <li><span>{tier.range}</span><strong>{tier.text}</strong></li>)}</ul><p class="after">Для расчёта сообщите адрес, вид утеплителя и площадь панелей. <a href="/oplata-i-dostavka/">Способы оплаты и доставки</a>.</p></div>
+  </section>
+  <section class="wrap page-links"><h2>Перед заказом</h2><ul><li><a href="/katalog/">Каталог и цены</a></li><li><a href="/raboty/">Фото фасадов</a></li><li><a href="/poleznoe/raschet-termopaneley/">Как рассчитать площадь фасада</a></li></ul></section>
+</Base>

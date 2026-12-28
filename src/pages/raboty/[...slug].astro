@@ -1,13 +1,14 @@
 ---
-// Один файл на список и на страницы домов: без проектов не создаётся ничего.
+// Галерея доступна всегда, карточки выполненных домов появляются после заполнения projects.
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import { insulations, textures } from '../../data/catalog';
 import { projects, type Project } from '../../data/projects';
+import Projects from '../../components/Projects.astro';
+import { cities } from '../../data/cities';
 import Base from '../../layouts/Base.astro';
 
 export function getStaticPaths() {
-  if (!projects.length) return [];
   return [
     { params: { slug: undefined }, props: { project: undefined } },
     ...projects.map((project) => ({ params: { slug: project.slug }, props: { project } })),
@@ -23,6 +24,7 @@ const photo = (name: string) => {
 const texture = p && textures.find((t) => t.id === p.texture);
 if (p && !texture) throw new Error(`Нет фактуры ${p.texture}`);
 const rub = new Intl.NumberFormat('ru-RU');
+const city = p && cities.find((c) => c.name.includes(p.town));
 ---
 {p && texture ? (
   <Base title={`${p.title}, ${p.town} — отделка термопанелями, ${p.area} м²`}
@@ -41,11 +43,18 @@ const rub = new Intl.NumberFormat('ru-RU');
         </dl>
       </div>
     </section>
+    <section class="wrap page-links">
+      <h2>Панели и отделка</h2>
+      <ul><li><a href="/raboty/">Все примеры отделки</a></li><li><a href={`/faktury/${texture.id}/`}>Фактура «{texture.name}»</a></li><li><a href={`/katalog/${p.insulation}/`}>Выбранный утеплитель</a></li>{city && <li><a href={`/termopaneli/${city.slug}/`}>Термопанели {city.inCity}</a></li>}<li><a href="/montazh/">Монтаж термопанелей</a></li></ul>
+    </section>
   </Base>
 ) : (
-  <Base title="Наши работы — дома с отделкой термопанелями, Беларусь" description="Дома, которые мы утеплили и отделали термопанелями: город, площадь, утеплитель, фактура и цена." crumbs={[{ name: 'Наши работы', href: '/raboty/' }]}>
-    <section class="wrap page-head"><h1>Наши работы</h1>
-      <div class="cards">{projects.map((x) => <article><Image src={photo(x.photos[0])} width={600} height={450} alt={`${x.title}, ${x.town}`} /><h2><a href={`/raboty/${x.slug}/`}>{x.title}</a></h2><p>{x.town}, {x.area} м²</p></article>)}</div>
+  <Base title="Наши работы — фото домов с термопанелями" description="Фотографии наших выполненных работ по отделке фасадов термопанелями под кирпич и камень. Посмотрите сочетания фактур, цветов стен и цоколя." crumbs={[{ name: 'Наши работы', href: '/raboty/' }]}>
+    <section class="wrap page-head"><h1>Наши работы — фото домов с термопанелями</h1>
+      <p class="lead">На фотографиях — наши завершённые объекты. Посмотрите, как выглядят фактуры под кирпич и камень на готовых фасадах, какие оттенки использованы на стенах и цоколе. Чтобы подобрать похожую отделку, покажите понравившееся фото при заказе.</p>
+      <Projects captions />
     </section>
+    {projects.length > 0 && <section class="wrap"><h2>Выполненные объекты с описанием</h2><div class="cards">{projects.map((x) => <article><Image src={photo(x.photos[0])} width={600} height={450} alt={`${x.title}, ${x.town}`} /><h3><a href={`/raboty/${x.slug}/`}>{x.title}</a></h3><p>{x.town}, {x.area} м²</p></article>)}</div></section>}
+    <section class="wrap page-links"><h2>Выберите фактуру для своего дома</h2><ul><li><a href="/katalog/pod-kirpich/">Под кирпич</a></li><li><a href="/katalog/pod-kamen/">Под камень</a></li><li><a href="/katalog/dlya-cokolya/">Для цоколя</a></li><li><a href="/katalog/">Весь каталог и цены</a></li><li><a href="/poleznoe/vybor-uteplitelya/">Как выбрать утеплитель</a></li></ul></section>
   </Base>
 )}

@@ -1,10 +1,21 @@
 import {
   colorExtra,
   deliveryTiers,
+  insulations,
   price,
+  thicknesses,
   type InsulationId,
   type Thickness,
 } from '../data/catalog';
+
+/** Выбор варианта из адреса карточки. Неизвестные значения сохраняют исходный выбор. */
+export function variantSelection(search: string) {
+  const params = new URLSearchParams(search);
+  return {
+    insulation: insulations.find((i) => i.id === params.get('insulation'))?.id,
+    thickness: thicknesses.find((t) => String(t) === params.get('thickness')),
+  };
+}
 
 /** Читает число из поля ввода; запятая допустима. Пустое, отрицательное и мусор → 0. */
 export function parseNumber(value: string): number {

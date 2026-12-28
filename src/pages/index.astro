@@ -7,6 +7,8 @@ import Faq from '../components/Faq.astro';
 import Render from '../components/Render.astro';
 import Projects from '../components/Projects.astro';
 import { insulations, price } from '../data/catalog';
+import { cities } from '../data/cities';
+import { guides } from '../data/guides';
 import { facts } from '../data/site';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
@@ -22,7 +24,7 @@ const services = [
 ---
 <Base
   bodyClass="home"
-  title={`Фасадные термопанели на заказ с утеплителем — от ${price('penoplast')} руб/м², Беларусь`}
+  title={`Купить фасадные термопанели в Беларуси от ${price('penoplast')} руб/м²`}
   description={`Изготавливаем фасадные термопанели на заказ в Лепеле: под кирпич и камень, с пенопластом, пеноплексом или каменной ватой. От ${price('penoplast')} руб/м², бесплатный замер, доставка по Беларуси.`}
 >
   <script is:inline>
@@ -35,7 +37,7 @@ const services = [
   </script>
   <section class="hero" aria-label="Термопанели «Одежда дома»">
     <div class="hero-text">
-      <h1>Фасадные термопанели<br /> на&nbsp;заказ с&nbsp;утеплителем</h1>
+      <h1>Фасадные термопанели<br /> от&nbsp;производителя</h1>
       <p>Утепление и отделка под кирпич или камень в&nbsp;одной панели. Делаем в&nbsp;Лепеле, от&nbsp;{price('penoplast')}&nbsp;руб/м².</p>
       <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a><a class="more" href="/katalog/">Смотреть фактуры</a></div>
     </div>
@@ -56,9 +58,10 @@ const services = [
 
   <section class="houses">
     <div class="wrap">
-      <div class="houses-head"><h2>Примеры отделки</h2><p class="lead">{facts.map((f) => `${f.value} ${f.label}`).join(', ')}.</p></div>
+      <div class="houses-head"><h2>Наши работы</h2><p class="lead">{facts.map((f) => `${f.value} ${f.label}`).join(', ')}.</p></div>
     </div>
     <Projects strip />
+    <div class="wrap"><p class="after"><a href="/raboty/">Все фотографии выполненных работ</a></p></div>
   </section>
 
   <section class="wrap">
@@ -76,6 +79,17 @@ const services = [
       <h2>От замера до доставки</h2>
       <dl class="services">{services.map(([t, d, href]) => <div><dt>{href ? <a href={href}>{t}</a> : t}</dt><dd>{d}</dd></div>)}</dl>
     </div>
+  </section>
+
+  <section class="wrap page-links">
+    <h2>Термопанели с доставкой по Беларуси</h2>
+    <p>Производим панели в Старом Лепеле. Отправляем заказы по стране. Для своего города посмотрите условия доставки и пример расчёта стоимости.</p>
+    <ul>{cities.map((city) => <li><a href={`/termopaneli/${city.slug}/`}>Термопанели {city.inCity}</a></li>)}<li><a href="/termopaneli/">Все направления доставки</a></li></ul>
+  </section>
+
+  <section class="wrap page-links">
+    <h2>Как выбрать термопанели и рассчитать заказ</h2>
+    <ul>{guides.map((guide) => <li><a href={`/poleznoe/${guide.slug}/`}>{guide.title}</a></li>)}<li><a href="/poleznoe/">Все материалы по выбору фасада</a></li></ul>
   </section>
 
   <Faq />

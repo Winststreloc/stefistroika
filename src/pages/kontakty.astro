@@ -5,17 +5,19 @@ import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
 ---
 <Base
-  title="Контакты | Фасадные панели с утеплителем в Беларуси"
+  title="Контакты производителя термопанелей в Лепеле"
   description="Свяжитесь с нами для консультации, расчёта или чтобы заказать фасадные панели с утеплителем. Адрес, телефон, форма обратной связи. Работаем по всей Беларуси."
   contactBlock={false}
   crumbs={[{ name: 'Контакты', href: '/kontakty/' }]}
 >
   <section class="wrap split page-head">
     <div>
-      <h1>Контакты</h1>
+      <h1>Контакты производителя термопанелей</h1>
       <p class="big-phone"><a href={site.phoneHref}>{site.phone}</a><br /><small>{site.hours}</small></p>
       <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
       <p>{site.address}<br /><a href={site.mapUrl} rel="noopener">Открыть в Яндекс Картах</a></p>
+      <p>{site.owner}</p>
+      <p>Перед приездом согласуйте время посещения склада. <a href="/termopaneli/lepel/">Самовывоз и заказ в Лепеле</a>.</p>
     </div>
     <div><h2>Напишите нам</h2><LeadForm client:load withMessage button="Отправить" /></div>
   </section>

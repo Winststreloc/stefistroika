@@ -53,6 +53,10 @@ section { padding-block: clamp(44px, 6vw, 84px); }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 32px; }
 .cards article { border-top: 2px solid var(--ink); padding-top: 20px; }
 .cards article:target { border-color: var(--red); }
+.city-card-title { font-size: 1.4rem; }
+.guide-list { margin: 0 0 1em; padding-left: 1.5em; }
+ul.guide-list { list-style: disc; }
+.guide-list li { margin-bottom: .45em; }
 .benefit { color: var(--plum); font-weight: 600; margin-bottom: .5em; }
 .price { font-size: 1.4rem; font-weight: 600; margin-bottom: .3em; }
 .services div { padding-block: 14px; border-bottom: 1px solid var(--line); }
@@ -149,6 +153,10 @@ input[aria-invalid='true'] { border: 2px solid var(--red); }
 .gallery-lead button:first-child img { height: 100%; }
 .gallery button { padding: 0; border: 0; background: none; cursor: zoom-in; }
 .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery-caption { margin: 0 0 16px; }
+.gallery-photo-link { display: block; width: 100%; cursor: zoom-in; }
+.gallery-caption figcaption { margin-top: 8px; line-height: 1.4; font-weight: 500; }
+.gallery-caption-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: .88rem; font-weight: 400; }
 /* Лента: две копии фото подряд, двигает её Gallery.tsx. Листается и пальцем */
 .gallery-strip { position: relative; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .gallery-strip::-webkit-scrollbar { display: none; }
