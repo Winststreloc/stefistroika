@@ -9,12 +9,12 @@ import Projects from '../components/Projects.astro';
 import { insulations, price } from '../data/catalog';
 import { cities } from '../data/cities';
 import { guides } from '../data/guides';
-import { facts } from '../data/site';
+import { facts, site } from '../data/site';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 
 const services = [
-  ['Производство', 'Сами изготавливаем панели с пенопластом, пеноплексом и каменной ватой.'],
+  ['Производство', `Сами изготавливаем панели из сертифицированного сырья. Срок изготовления — ${site.productionLeadTime}.`],
   ['Подбор утеплителя', 'Считаем теплопотери и предлагаем подходящий тип и толщину.'],
   ['Выбор отделки', 'Помогаем подобрать фактуру под стиль дома.'],
   ['Бесплатный замер', 'Приедем, измерим и ответим на вопросы на месте.'],

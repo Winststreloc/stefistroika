@@ -1,16 +1,16 @@
 import { useId } from 'react';
 import { insulations, thicknesses, type InsulationId, type Thickness } from '../data/catalog';
 
-/** Пикселей на миллиметр: утеплитель и плитка нарисованы в масштабе, стена условно */
+/** Пикселей на миллиметр утеплителя; остальные слои показаны условно. */
 const S = 1.3;
 const WALL = 58;
-const FACE = 20 * S;
+const FACE = 26;
 const H = 232;
 /** Место под шкалу толщин */
 const SCALE = 44;
 const LABEL_X = 228;
 
-/** Рельеф лицевого слоя: ряд 75 мм, плитка 20 мм, в шве тоньше */
+/** Условный рисунок рельефа лицевого слоя. */
 const relief = (() => {
   const joint = 14 * S, row = 75 * S;
   let d = `M0 0H${FACE}`;
@@ -24,7 +24,7 @@ export default function PanelSection({ insulation, thickness, colored }: { insul
   const id = useId();
   return (
     <figure className="panel-section">
-      <svg viewBox={`0 0 340 ${H + SCALE}`} role="img" aria-label={`Разрез: стена дома, ${name.toLowerCase()} ${thickness / 10} см, ${colored ? 'цветной ' : ''}лицевой слой бетона около 2 см`}>
+      <svg viewBox={`0 0 340 ${H + SCALE}`} role="img" aria-label={`Схема разреза: стена дома, ${name.toLowerCase()} ${thickness / 10} см, ${colored ? 'цветной ' : ''}лицевой слой бетона`}>
         <defs>
           <pattern id={`${id}wall`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#a79ca3" strokeWidth="2" /></pattern>
           <pattern id={`${id}penoplast`} width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f4f5f3" /><path d="M3 0a3 3 0 1 0 .01 0M9 6a3 3 0 1 0 .01 0" fill="none" stroke="#c9cdca" /></pattern>
@@ -44,7 +44,7 @@ export default function PanelSection({ insulation, thickness, colored }: { insul
         <circle cx={WALL / 2} cy="40" r="4" /><circle cx={WALL + 16} cy="112" r="4" />
         <text x={LABEL_X} y="45">Стена дома</text>
         <text x={LABEL_X} y="108">{name}</text><text className="sec-size" x={LABEL_X} y="128">{thickness / 10} см</text>
-        <text x={LABEL_X} y="183">Бетон</text><text className="sec-size" x={LABEL_X} y="203">около 2 см</text>
+        <text x={LABEL_X} y="183">Бетон</text><text className="sec-size" x={LABEL_X} y="203">лицевой слой</text>
         {thicknesses.map((t) => {
           const x = WALL + t * S;
           return (
@@ -59,7 +59,7 @@ export default function PanelSection({ insulation, thickness, colored }: { insul
         <path className="sec-measure" d={`M${WALL} ${H + 12}h${100 * S}`} style={{ strokeDashoffset: (100 - thickness) * S }} strokeDasharray={100 * S} />
         <text x={LABEL_X} y={H + 36}>см утеплителя</text>
       </svg>
-      <figcaption>Утеплитель и плитка в масштабе</figcaption>
+      <figcaption>Толщина утеплителя показана в масштабе, стена и лицевой слой — условно.</figcaption>
     </figure>
   );
 }

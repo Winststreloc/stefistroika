@@ -3,10 +3,10 @@ import { getImage, Image } from 'astro:assets';
 import Calculator from '../../components/Calculator';
 import Render from '../../components/Render.astro';
 import PriceTable from '../../components/PriceTable.astro';
-import { colorExtra, insulations, textures, thicknesses, type Texture } from '../../data/catalog';
+import { colorExtra, insulations, materialCertification, panelArea, panelMass, panelMassPerSquareMeter, panelSizeLabel, textures, thicknesses, type Texture } from '../../data/catalog';
 import { site } from '../../data/site';
 import Base from '../../layouts/Base.astro';
-import { textureImage } from '../../lib/textures';
+import { textureImage, textureRender } from '../../lib/textures';
 import { textureProductSchema } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -18,36 +18,42 @@ const kind = t.group === 'kirpich' ? { text: 'под кирпич', href: '/kata
 const prices = insulations.flatMap((i) => Object.values(i.prices));
 const min = Math.min(...prices);
 const photo = textureImage(t.id);
-const share = await getImage({ src: photo, width: 900, format: 'webp' });
-const image = new URL(share.src, site.url).href;
-const description = `Фасадная термопанель ${kind.text} «${t.name}» с утеплителем на заказ. От ${min} руб/м², пенопласт, пеноплекс или каменная вата 30–100 мм. Доставка по Беларуси.`;
-// Геометрическая площадь по габаритам. Рабочая площадь зависит от стыков и подрезки.
-const dimensions = t.panelSize?.match(/^(\d+) × (\d+) см$/);
-const nominalArea = dimensions ? Number(dimensions[1]) * Number(dimensions[2]) / 10000 : undefined;
+const render = textureRender(t.id);
+const preview = photo ?? render;
+const share = preview ? await getImage({ src: preview, width: 900, format: 'webp' }) : undefined;
+const image = share ? new URL(share.src, site.url).href : undefined;
+const size = panelSizeLabel(t);
+const nominalArea = panelArea(t);
+const description = `Термопанель ${kind.text} «${t.name}», ${size}, масса ${panelMassPerSquareMeter} кг/м². Утеплитель 30–100 мм, цена от ${min} руб/м². Производство на заказ, доставка по Беларуси.`;
 const decimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
+const mass = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const specs: [string, string][] = [
-  ['Лицевой слой', 'Цемент М500, песок, фиброволокно, около 2 см'],
+  ['Лицевой слой', 'Бетонный декоративно-защитный слой с фиброволокном'],
   ['Утеплитель', insulations.map((i) => i.name.toLowerCase()).join(', ')],
   ['Толщина утеплителя', `${thicknesses.join(', ')} мм`],
-  ...(t.panelSize ? [['Размер панели', t.panelSize] as [string, string]] : []),
-  ...(nominalArea ? [['Площадь по габаритам', `${decimal.format(nominalArea)} м² (без учёта стыков)`] as [string, string]] : []),
-  ...(t.weight ? [['Вес', t.weight] as [string, string]] : []),
+  ['Размер панели', size],
+  ['Площадь по габаритам', `${decimal.format(nominalArea)} м² (без учёта стыков)`],
+  ['Масса 1 м²', `${panelMassPerSquareMeter} кг`],
+  ['Масса одной панели', `около ${mass.format(panelMass(t))} кг (расчёт по размеру)`],
   ['Поверхность', `Серый бетон под покраску или цветная, плюс ${colorExtra} руб/м²`],
+  ['Срок изготовления', site.productionLeadTime],
   ['Цена', `от ${min} руб/м²`],
 ];
 const schema = [textureProductSchema(t, description, image)];
 ---
-<Base title={`Термопанель «${t.name}» ${kind.text} — от ${min} руб/м²`} description={description} schema={schema} socialImage={{ src: image, alt: `Фактура «${t.name}»` }}
+<Base title={`Термопанель «${t.name}» ${kind.text} — от ${min} руб/м²`} description={description} schema={schema} socialImage={image ? { src: image, alt: `Фактура «${t.name}»` } : undefined}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }, { name: t.name, href: `/faktury/${t.id}/` }]}>
-  <section class="wrap split page-head">
-    <div class="texture-photos">
-      <Render name={t.id} alt={`Термопанель ${kind.text} «${t.name}» с утеплителем`} eager />
-      <figure><Image src={photo} alt={`Фактура «${t.name}» крупным планом`} width={720} /><figcaption>Фактура крупным планом</figcaption></figure>
-    </div>
+  <section class:list={['wrap', 'page-head', { split: Boolean(preview) }]}>
+    {preview && <div class="texture-photos">
+      {render && <Render name={t.id} alt={`Термопанель ${kind.text} «${t.name}» с утеплителем`} eager />}
+      {photo && <figure><Image src={photo} alt={`Фактура «${t.name}» крупным планом`} width={720} /><figcaption>Фактура крупным планом</figcaption></figure>}
+    </div>}
     <div>
       <h1>Термопанель {kind.text} «{t.name}»</h1>
       <p class="lead">{t.look}</p>
+      {!preview && <p>Внешний вид фактуры уточняйте при заказе.</p>}
       <dl class="services">{specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="after">{materialCertification}</p>
       <div class="actions"><a class="btn" href="#raschet">Рассчитать цену</a></div>
     </div>
   </section>
@@ -55,10 +61,10 @@ const schema = [textureProductSchema(t, description, image)];
     <div><h2>Куда подходит</h2><p>{t.fits}</p></div>
     <div><h2>С чем сочетать</h2><p>Попробуйте вместе с фактурой <a href={`/faktury/${pair.id}/`}>«{pair.name}»</a>: одну на стены, другую на <a href="/katalog/dlya-cokolya/">цоколь</a>. Рисунок на цену не влияет.</p></div>
   </section>
-  {nominalArea && <section class="wrap split">
+  <section class="wrap split">
     <h2>Сколько панелей потребуется</h2>
-    <div><p>Панель размером {t.panelSize} занимает примерно {decimal.format(nominalArea)} м² по габаритам. Для фасада 100 м² предварительный расчёт — {Math.ceil(100 / nominalArea)} панелей. Фактическое количество зависит от стыков, проёмов, раскладки и подрезки.</p><p>Уточним расход по размерам вашего дома. <a href="/poleznoe/raschet-termopaneley/">Посмотрите, как рассчитать площадь фасада</a>.</p></div>
-  </section>}
+    <div><p>Панель размером {size} занимает {decimal.format(nominalArea)} м² по габаритам. Для фасада 100 м² предварительный расчёт — {Math.ceil(100 / nominalArea)} панелей. Фактическое количество зависит от стыков, проёмов, раскладки и подрезки.</p><p>Уточним расход по размерам вашего дома. <a href="/poleznoe/raschet-termopaneley/">Посмотрите, как рассчитать площадь фасада</a>.</p></div>
+  </section>
   <section class="wrap"><h2>Цены на «{t.name}»</h2><PriceTable textureId={t.id} /><p class="after">Выберите цену в таблице, чтобы открыть калькулятор с нужным утеплителем и толщиной. <a href="/oplata-i-dostavka/">Условия оплаты и доставки</a>.</p></section>
   <section class="tint" id="raschet"><div class="wrap"><h2>Рассчитайте свой дом</h2><Calculator client:load initialTexture={t.name} selectFromUrl /></div></section>
   <section class="wrap page-links">

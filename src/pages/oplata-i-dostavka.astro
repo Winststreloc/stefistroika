@@ -17,6 +17,10 @@ const payments = [
 >
   <section class="wrap page-head"><h1>Оплата и доставка</h1><p class="lead">Привезём по всей Беларуси. При заказе свыше 300 м² доставка бесплатная.</p></section>
   <section class="wrap split">
+    <h2>Срок изготовления заказа</h2>
+    <p>Панели изготавливаем на заказ. Срок изготовления — {site.productionLeadTime}. Дату доставки или самовывоза согласовываем отдельно.</p>
+  </section>
+  <section class="wrap split">
     <h2>Доставка</h2>
     <div>
       <ul class="price-list">{deliveryTiers.map((t) => <li><span>{t.range}</span><strong>{t.text}</strong></li>)}</ul>

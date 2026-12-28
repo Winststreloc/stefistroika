@@ -146,6 +146,9 @@ input[aria-invalid='true'] { border: 2px solid var(--red); }
 .picker-list button { align-self: start; padding: 0 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: .92rem; font-weight: 500; line-height: 1.3; text-align: left; cursor: pointer; }
 .picker-list img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 8px; }
 .picker-list button[aria-pressed='true'] img { outline: 3px solid var(--plum); border: 3px solid #fff; }
+.picker-no-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--concrete); color: var(--muted); text-align: center; padding: 8px; }
+.picker-list .picker-no-photo { margin-bottom: 8px; font-size: .85rem; }
+.picker-list button[aria-pressed='true'] .picker-no-photo { outline: 3px solid var(--plum); outline-offset: -3px; }
 
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 /* Первое фото крупно, на две колонки и два ряда */

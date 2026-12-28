@@ -25,7 +25,10 @@ const faq = [
   <section class="tint"><div class="wrap">
     <h2>Фактуры</h2>
     <p class="lead">На картинках лицевой слой наших термопанелей. Наличие нужной фактуры в плитке уточните при заказе.</p>
-    <ul class="texture-grid">{textures.map((t) => <li><a href={`/faktury/${t.id}/`}><Image src={textureImage(t.id)} width={300} height={300} alt={`Фактура «${t.name}»`} />{t.name}</a></li>)}</ul>
+    <ul class="texture-grid">{textures.map((t) => {
+      const photo = textureImage(t.id);
+      return <li><a href={`/faktury/${t.id}/`}>{photo && <Image src={photo} width={300} height={300} alt={`Фактура «${t.name}»`} />}{t.name}</a></li>;
+    })}</ul>
   </div></section>
   <section class="wrap split"><h2>Плитка или термопанель?</h2><dl class="services">{compare.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
   <section class="wrap split"><h2>Как заказать плитку</h2><div><p>Укажите площадь облицовки, выбранную фактуру, материал основания и адрес доставки. Для заказа на ступени, углы или цоколь приложите размеры отдельных участков. Подтвердим доступность фактуры и рассчитаем стоимость.</p><p><a href="/oplata-i-dostavka/">Условия оплаты и доставки</a> · <a href="/poleznoe/raschet-termopaneley/">Расчёт площади облицовки</a></p></div></section>

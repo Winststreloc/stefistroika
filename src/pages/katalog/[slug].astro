@@ -10,6 +10,7 @@ import { landings, type Landing } from '../../data/landings';
 import Base from '../../layouts/Base.astro';
 import { renderImage, textureViews } from '../../lib/textures';
 import { collectionSchema } from '../../lib/seo';
+import { site } from '../../data/site';
 
 export function getStaticPaths() {
   return landings.map((page) => ({ params: { slug: page.slug }, props: { page } }));
@@ -42,6 +43,7 @@ const schema = [collectionSchema(`/katalog/${page.slug}/`, page.h1, entries)];
 
   <section class="wrap">
     <h2>Цены</h2>
+    <p>Срок изготовления — {site.productionLeadTime}.</p>
     {item ? (
       <div class="table-scroll">
         <table class="prices">

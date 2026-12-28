@@ -1,4 +1,4 @@
-import { insulations, thicknesses, type InsulationId, type Texture, type Thickness } from '../data/catalog';
+import { insulations, panelMassPerSquareMeter, thicknesses, type InsulationId, type Texture, type Thickness } from '../data/catalog';
 import { site } from '../data/site';
 
 export function collectionSchema(path: string, name: string, entries: { name: string; href: string }[]) {
@@ -25,7 +25,7 @@ export function variantPath(textureId: string, insulation: InsulationId, thickne
 }
 
 /** Серые панели под покраску, цена материала за 1 м². */
-export function textureProductSchema(texture: Texture, description: string, image: string) {
+export function textureProductSchema(texture: Texture, description: string, image?: string) {
   const url = `${site.url}/faktury/${texture.id}/`;
   const name = `Фасадная термопанель «${texture.name}»`;
   const groupId = `panel-${texture.id}`;
@@ -34,7 +34,14 @@ export function textureProductSchema(texture: Texture, description: string, imag
     '@type': 'ProductGroup',
     '@id': url + '#product',
     productGroupID: groupId,
-    url, name, description, image,
+    url, name, description,
+    ...(image && { image }),
+    width: { '@type': 'QuantitativeValue', value: texture.panelSize[0], unitCode: 'CMT' },
+    height: { '@type': 'QuantitativeValue', value: texture.panelSize[1], unitCode: 'CMT' },
+    additionalProperty: [
+      { '@type': 'PropertyValue', name: 'Масса 1 м²', value: panelMassPerSquareMeter, unitText: 'кг/м²' },
+      { '@type': 'PropertyValue', name: 'Срок изготовления', value: site.productionLeadTime },
+    ],
     brand: { '@type': 'Brand', name: site.name },
     variesBy: ['https://schema.org/material', 'https://schema.org/size'],
     hasVariant: insulations.flatMap((insulation) => thicknesses.map((thickness) => {
@@ -45,7 +52,8 @@ export function textureProductSchema(texture: Texture, description: string, imag
         '@id': variantUrl + '#product',
         sku: `${groupId}-${insulation.id}-${thickness}`,
         name: `${name}, ${insulation.name.toLowerCase()} ${thickness} мм, серая`,
-        image, material: insulation.name, size: `${thickness} мм (утеплитель)`,
+        ...(image && { image }),
+        material: insulation.name, size: `${thickness} мм (утеплитель)`,
         color: 'Серый',
         url: variantUrl,
         isVariantOf: { '@id': url + '#product' },

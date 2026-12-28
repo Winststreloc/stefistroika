@@ -8,9 +8,9 @@
 ## Где что менять
 
 - Цены, утеплители, фактуры, условия доставки: `src/data/catalog.ts`
-- Телефон, адрес, часы работы, вопросы: `src/data/site.ts`
+- Телефон, адрес, часы работы, срок изготовления и вопросы: `src/data/site.ts`
 - Страницы под поисковые запросы (под кирпич, с пенопластом и другие): `src/data/landings.ts`
-- Размер и вес панелей: `src/data/catalog.ts`, поля `panelSize`, `weight` у каждой фактуры
+- Размеры панелей: `src/data/catalog.ts`, поле `panelSize` (два размера в сантиметрах). Масса 1 м² — `panelMassPerSquareMeter`, расчётная масса панели определяется по её габаритам. Фотографии и рендеры фактуры добавляются в `src/assets/textures/` и `src/assets/render/` с именем её `id`.
 - Страницы городов: `src/data/cities.ts`
 - Полезные материалы: `src/data/guides.ts` и `src/pages/poleznoe/`
 - Плитка и монтаж: `src/pages/plitka.astro`, `src/pages/montazh.astro`

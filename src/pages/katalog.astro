@@ -3,19 +3,22 @@ import PriceTable from '../components/PriceTable.astro';
 import Render from '../components/Render.astro';
 import Projects from '../components/Projects.astro';
 import TexturePicker from '../components/TexturePicker';
-import { colorExtra, insulations, price, textures, thicknesses } from '../data/catalog';
+import { colorExtra, insulations, materialCertification, panelArea, panelMass, panelMassPerSquareMeter, panelSizeLabel, price, textures, thicknesses } from '../data/catalog';
 import Base from '../layouts/Base.astro';
 import { textureViews } from '../lib/textures';
 import { collectionSchema } from '../lib/seo';
+import { site } from '../data/site';
 
 const items = await textureViews();
+const areaFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
+const massFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const schema = [collectionSchema('/katalog/', 'Каталог фасадных термопанелей', textures.map((t) => ({ name: t.name, href: `/faktury/${t.id}/` })))];
 ---
 <Base
   title={`Каталог термопанелей — цены от ${price('penoplast')} руб/м²`}
   schema={schema}
   crumbs={[{ name: 'Каталог', href: '/katalog/' }]}
-  description={`Цены на фасадные термопанели: пенопласт от ${price('penoplast')}, пеноплекс от ${price('penopleks')}, каменная вата от ${price('kamennaya-vata')} руб/м². 9 фактур под кирпич и камень, панели под покраску или цветные, доставка по Беларуси.`}
+  description={`Фасадные термопанели от ${price('penoplast')} руб/м². ${textures.length} фактур под кирпич и камень, размеры и вес панелей, пенопласт, пеноплекс, каменная вата. Доставка по Беларуси.`}
 >
   <section class="wrap split middle page-head">
     <div>
@@ -28,12 +31,26 @@ const schema = [collectionSchema('/katalog/', 'Каталог фасадных �
 
   <section class="tint">
     <div class="wrap">
-      <h2>9 фактур на выбор</h2>
+      <h2>{textures.length} фактур на выбор</h2>
       <p class="lead">На фото панели из серого бетона, под покраску. Можно заказать цветные: плюс {colorExtra} руб/м².</p>
       <TexturePicker client:visible items={items} />
       <p class="after">Отдельно: <a href="/katalog/pod-kirpich/">термопанели под кирпич</a>, <a href="/katalog/pod-kamen/">термопанели под камень</a> и <a href="/katalog/dlya-cokolya/">панели для цоколя</a>.</p>
       <p class="link-row">{textures.map((t) => <a href={`/faktury/${t.id}/`}>{t.name}</a>)}</p>
     </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Размеры и вес термопанелей</h2>
+    <p>Масса 1 м² термопанелей — {panelMassPerSquareMeter} кг. Масса одной панели зависит от её размера.</p>
+    <div class="table-scroll">
+      <table class="prices">
+        <caption>Площадь и масса одной панели рассчитаны по габаритам. Рабочая площадь и фактическая масса могут отличаться.</caption>
+        <thead><tr><th scope="col">Фактура</th><th scope="col">Размер</th><th scope="col">Площадь, м²</th><th scope="col">Масса, кг (около)</th></tr></thead>
+        <tbody>{textures.map((t) => <tr><th scope="row"><a href={`/faktury/${t.id}/`}>{t.name}</a></th><td>{panelSizeLabel(t)}</td><td>{areaFormat.format(panelArea(t))}</td><td>{massFormat.format(panelMass(t))}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="after">{materialCertification}</p>
+    <p><strong>Срок изготовления:</strong> {site.productionLeadTime}.</p>
   </section>
 
   <section class="wrap" id="termopaneli">
