@@ -65,7 +65,7 @@ const schema = [collectionSchema(`/katalog/${page.slug}/`, page.h1, entries)];
     <h2>Вопросы</h2>
     <div class="faq">{page.faq.map((f) => <details open><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
   </section>
-  <section class="wrap"><h2>Примеры наших работ</h2><Projects limit={4} tag={photoTag} /><p class="after"><a href="/raboty/">Посмотреть портфолио выполненных работ</a></p></section>
+  <section class="wrap"><h2>Примеры отделки</h2><Projects limit={4} tag={photoTag} /><p class="after"><a href="/raboty/">Все примеры отделки</a></p></section>
   <section class="wrap page-links">
     <h2>Другие термопанели</h2>
     <ul>{landings.filter((l) => l.slug !== page.slug).map((l) => <li><a href={`/katalog/${l.slug}/`}>{l.h1}</a></li>)}</ul>

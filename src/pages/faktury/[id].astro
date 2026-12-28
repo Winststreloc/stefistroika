@@ -70,6 +70,6 @@ const schema = [textureProductSchema(t, description, image)];
   <section class="wrap page-links">
     <h2>Другие фактуры</h2>
     <ul><li><a href={kind.href}>Все термопанели {kind.text}</a></li>{textures.filter((x) => x.id !== t.id).map((x) => <li><a href={`/faktury/${x.id}/`}>{x.name}</a></li>)}</ul>
-    <p class="after"><a href="/raboty/">Посмотреть фотографии наших выполненных работ</a></p>
+    <p class="after"><a href="/raboty/">Посмотреть примеры отделки</a></p>
   </section>
 </Base>

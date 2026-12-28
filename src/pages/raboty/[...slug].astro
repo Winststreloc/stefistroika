@@ -29,7 +29,7 @@ const city = p && cities.find((c) => c.name.includes(p.town));
 {p && texture ? (
   <Base title={`${p.title}, ${p.town} — отделка термопанелями, ${p.area} м²`}
     description={`${p.town}, ${p.year}: ${p.title}. Термопанели «${texture.name}», ${p.area} м². Фото, утеплитель и цена.`}
-    crumbs={[{ name: 'Наши работы', href: '/raboty/' }, { name: p.title, href: `/raboty/${p.slug}/` }]}>
+    crumbs={[{ name: 'Примеры отделки', href: '/raboty/' }, { name: p.title, href: `/raboty/${p.slug}/` }]}>
     <section class="wrap split page-head">
       <div class="texture-photos">{p.photos.map((f, i) => <Image src={photo(f)} width={900} alt={`${p.title}, ${p.town}: фото ${i + 1}`} loading={i ? 'lazy' : 'eager'} />)}</div>
       <div>
@@ -49,9 +49,9 @@ const city = p && cities.find((c) => c.name.includes(p.town));
     </section>
   </Base>
 ) : (
-  <Base title="Наши работы — фото домов с термопанелями" description="Фотографии наших выполненных работ по отделке фасадов термопанелями под кирпич и камень. Посмотрите сочетания фактур, цветов стен и цоколя." crumbs={[{ name: 'Наши работы', href: '/raboty/' }]}>
-    <section class="wrap page-head"><h1>Наши работы — фото домов с термопанелями</h1>
-      <p class="lead">На фотографиях — наши завершённые объекты. Посмотрите, как выглядят фактуры под кирпич и камень на готовых фасадах, какие оттенки использованы на стенах и цоколе. Чтобы подобрать похожую отделку, покажите понравившееся фото при заказе.</p>
+  <Base title="Примеры отделки фасадов под кирпич и камень — фото домов" description="Фото домов с отделкой фасада под кирпич и камень. Посмотрите сочетания фактур, цветов стен и цоколя." crumbs={[{ name: 'Примеры отделки', href: '/raboty/' }]}>
+    <section class="wrap page-head"><h1>Примеры отделки фасадов под кирпич и камень</h1>
+      <p class="lead">Посмотрите, как отделка под кирпич и камень выглядит на домах и какие оттенки сочетаются на стенах и цоколе. Чтобы подобрать похожую отделку, покажите понравившееся фото при заказе.</p>
       <Projects captions />
     </section>
     {projects.length > 0 && <section class="wrap"><h2>Выполненные объекты с описанием</h2><div class="cards">{projects.map((x) => <article><Image src={photo(x.photos[0])} width={600} height={450} alt={`${x.title}, ${x.town}`} /><h3><a href={`/raboty/${x.slug}/`}>{x.title}</a></h3><p>{x.town}, {x.area} м²</p></article>)}</div></section>}
