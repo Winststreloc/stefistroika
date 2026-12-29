@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: stefistroika-${{ github.ref }}
@@ -39,7 +40,9 @@ jobs:
         run: npm run check
 
       - name: Test
-        run: npm test
+        run: |
+          npm test
+          python3 -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Build website
         run: npm run build
@@ -72,6 +75,7 @@ jobs:
       - name: Deploy to hoster.by
         if: github.ref == 'refs/heads/main'
         env:
+          GH_TOKEN: ${{ github.token }}
           FTP_DEPLOY_HOST: ${{ secrets.FTP_DEPLOY_HOST }}
           FTP_DEPLOY_USERNAME: ${{ secrets.FTP_DEPLOY_USERNAME }}
           FTP_DEPLOY_PASSWORD: ${{ secrets.FTP_DEPLOY_PASSWORD }}

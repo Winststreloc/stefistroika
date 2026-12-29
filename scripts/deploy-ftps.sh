@@ -71,28 +71,67 @@ fetch_public() {
 # A matching live homepage and sitemap guard against deploying to a parent
 # directory or to an unrelated website.
 echo "Checking FTPS connection and website directory..."
+mkdir -p "$scratch/remote/api"
 ftp <<LFTP
-get /index.html -o "$scratch/remote-index.html"
-get /sitemap-index.xml -o "$scratch/remote-sitemap.xml"
-get /api/lead.php -o "$scratch/remote-lead.php"
+get /index.html -o "$scratch/remote/index.html"
+get /.htaccess -o "$scratch/remote/.htaccess"
+get /sitemap-index.xml -o "$scratch/remote/sitemap-index.xml"
+get /sitemap-0.xml -o "$scratch/remote/sitemap-0.xml"
+get /api/lead.php -o "$scratch/remote/api/lead.php"
+cls -1 -a / > "$scratch/remote-list.txt"
 bye
 LFTP
 
 fetch_public "$site_url/?deploy_check=$probe" "$scratch/live-index.html"
 fetch_public "$site_url/sitemap-index.xml?deploy_check=$probe" "$scratch/live-sitemap.xml"
-if ! cmp -s "$scratch/remote-index.html" "$scratch/live-index.html" ||
-   ! cmp -s "$scratch/remote-sitemap.xml" "$scratch/live-sitemap.xml"; then
+if ! cmp -s "$scratch/remote/index.html" "$scratch/live-index.html" ||
+   ! cmp -s "$scratch/remote/sitemap-index.xml" "$scratch/live-sitemap.xml"; then
   echo "FTP root does not match the live website. Check the FTP user's home directory." >&2
   exit 1
 fi
 
-# Upload hashed assets first so new HTML can reference them immediately.
-echo "Uploading website assets and pages..."
-ftp <<'LFTP'
-mirror --reverse --overwrite --no-perms --parallel=2 dist/_astro/ /_astro
-mirror --reverse --delete --overwrite --no-perms --transfer-all --parallel=2 --exclude-glob "_astro/" --exclude-glob ".well-known/" --exclude-glob "google*.html" --exclude-glob "yandex*.html" --exclude-glob "lead.config.php" dist/ /
+# Read the checksums saved after the last successful publication. On the first
+# incremental deployment, try the previous successful Actions build archive.
+if grep -Eq '(^|/)\.stefistroika-deploy\.json$' "$scratch/remote-list.txt"; then
+  ftp <<LFTP
+get /.stefistroika-deploy.json -o "$scratch/remote-state.json"
 bye
 LFTP
+else
+  if [[ -n "${GH_TOKEN:-}" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+    previous_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow site.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId' || true)"
+    if [[ -n "$previous_run" && "$previous_run" != "null" ]]; then
+      gh run download "$previous_run" --repo "$GITHUB_REPOSITORY" --name stefistroika-update --dir "$scratch/previous-artifact" || echo "Previous build archive unavailable."
+    fi
+  fi
+fi
+
+python3 scripts/deploy_plan.py dist "$scratch"
+
+# Save the pending state first so a failed run can safely resynchronize.
+needs_update=false
+if [[ -d "$scratch/assets" || -d "$scratch/pages" || -f "$scratch/delete.lftp" ]] ||
+   ! cmp -s "$scratch/remote-state.json" "$scratch/final-state.json"; then
+  needs_update=true
+  ftp <<LFTP
+put "$scratch/pending-state.json" -o /.stefistroika-deploy.json
+bye
+LFTP
+fi
+
+# Upload only files with changed contents. Hashed assets come before pages.
+if [[ -d "$scratch/assets/_astro" ]]; then
+  ftp <<LFTP
+mirror --reverse --overwrite --no-perms --transfer-all --parallel=2 "$scratch/assets/_astro/" /_astro
+bye
+LFTP
+fi
+if [[ -d "$scratch/pages" ]]; then
+  ftp <<LFTP
+mirror --reverse --overwrite --no-perms --transfer-all --parallel=2 "$scratch/pages/" /
+bye
+LFTP
+fi
 
 echo "Checking published website..."
 fetch_public "$site_url/?deploy_check=${probe}-after" "$scratch/published-index.html"
@@ -100,10 +139,16 @@ fetch_public "$site_url/sitemap-0.xml?deploy_check=${probe}-after" "$scratch/pub
 cmp "$scratch/published-index.html" dist/index.html
 cmp "$scratch/published-sitemap.xml" dist/sitemap-0.xml
 
-# Clean obsolete hashed assets only after the new public HTML is confirmed.
-ftp <<'LFTP'
-mirror --reverse --delete --overwrite --no-perms --parallel=2 dist/_astro/ /_astro
+# Delete obsolete files and commit the new checksums only after verification.
+if [[ -f "$scratch/delete.lftp" ]]; then
+  ftp < "$scratch/delete.lftp"
+fi
+
+if [[ "$needs_update" == true ]]; then
+  ftp <<LFTP
+put "$scratch/final-state.json" -o /.stefistroika-deploy.json
 bye
 LFTP
+fi
 
 echo "Website deployment verified."

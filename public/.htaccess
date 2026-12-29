@@ -1,6 +1,9 @@
 ErrorDocument 404 /404.html
 RewriteEngine On
 
+# Состояние автоматической публикации доступно только по FTPS
+RewriteRule ^\.stefistroika-deploy\.json$ - [F,L]
+
 # Один адрес сайта: без www
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://stefistroika.by/$1 [R=301,L]
